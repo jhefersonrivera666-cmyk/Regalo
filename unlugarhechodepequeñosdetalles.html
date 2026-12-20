@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Un lugar hecho de pequeños detalles — Para Ana</title>
+<style>
+  :root {
+    --cream: #fdf6ec;
+    --cream-dark: #f2e5d2;
+    --rose: #e8b4b8;
+    --rose-deep: #d89ba1;
+    --rose-soft: #f7e4e6;
+    --sage: #a8b8a0;
+    --sage-deep: #849a7c;
+    --brown: #6e5449;
+    --brown-soft: #8c6d62;
+    --brown-dark: #4e3a32;
+    --gold: #d4af37;
+    --gold-light: #f0d68a;
+    --shadow: rgba(78, 58, 50, 0.18);
+    --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #fdf6ec 0%, #eadac6 100%);
+    font-family: var(--font-sans);
+    color: var(--brown-dark);
+  }
+
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Contenedor del juego con relación 16:10 adaptable */
+  #game-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 1120px;
+    max-height: 760px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  canvas#gameCanvas {
+    width: 100%;
+    height: 100%;
+    max-width: 960px;
+    max-height: 600px;
+    border-radius: 22px;
+    box-shadow:
+      0 22px 60px rgba(78, 58, 50, 0.24),
+      0 0 0 4px rgba(255, 250, 242, 0.9),
+      0 0 0 6px var(--rose);
+    background: #f5e9d9;
+    display: block;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* ===== HUD SUPERIOR ===== */
+  #hud {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(94vw, 940px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  #hud.visible { opacity: 1; }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .hud-pill {
+    background: rgba(253, 246, 236, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    border-radius: 999px;
+    padding: 6px 14px;
+    box-shadow: 0 6px 18px var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--brown-dark);
+    font-weight: 500;
+  }
+
+  .hud-location {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--brown);
+  }
+
+  .obj-slots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .obj-slot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(140, 109, 98, 0.12);
+    border: 1.5px dashed rgba(140, 109, 98, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    opacity: 0.5;
+    filter: grayscale(1);
+  }
+  .obj-slot.found {
+    background: linear-gradient(135deg, #fffaf0, #f7e4e6);
+    border: 1.5px solid var(--gold);
+    opacity: 1;
+    filter: grayscale(0);
+    transform: scale(1.08);
+    box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(212, 175, 55, 0.5);
+    background: rgba(253, 246, 236, 0.94);
+    color: var(--brown-dark);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px var(--shadow);
+    transition: transform 0.18s ease, background 0.2s ease;
+  }
+  .icon-btn:hover { transform: translateY(-1px) scale(1.05); background: #fffaf2; }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.muted { opacity: 0.7; }
+
+  /* ===== NOTIFICACIÓN TOAST ===== */
+  #toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-14px);
+    background: rgba(253, 246, 236, 0.96);
+    border: 1.5px solid var(--gold);
+    color: var(--brown-dark);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    box-shadow: 0 10px 28px var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    z-index: 45;
+    text-align: center;
+    max-width: 90vw;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== TRANSICIÓN DE ESCENA ===== */
+  #fade-overlay {
+    position: fixed;
+    inset: 0;
+    background: #fdf6ec;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.55s ease;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  #fade-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #fade-quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(20px, 3.2vw, 28px);
+    color: var(--brown);
+    max-width: 620px;
+    line-height: 1.5;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  #fade-quote.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== PANTALLAS OVERLAY (MENÚ INICIAL / FIN / PAUSA) ===== */
+  .screen-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(253, 246, 236, 0.72);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .screen-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #start-screen {
+    background:
+      radial-gradient(circle at 20% 25%, rgba(232, 180, 184, 0.45), transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(168, 184, 160, 0.42), transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(253, 246, 236, 0.96), #f3e6d6 100%);
+  }
+
+  .card {
+    background: linear-gradient(180deg, #fffcf7 0%, #faf0e4 100%);
+    border: 2px solid rgba(212, 175, 55, 0.45);
+    border-radius: 26px;
+    padding: clamp(26px, 5vw, 44px) clamp(24px, 5vw, 46px);
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    box-shadow:
+      0 24px 60px rgba(78, 58, 50, 0.2),
+      inset 0 0 0 6px rgba(255, 255, 255, 0.65);
+    position: relative;
+    animation: floatIn 0.5s ease;
+  }
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .ornament {
+    color: var(--gold);
+    font-size: 18px;
+    letter-spacing: 8px;
+    margin-bottom: 10px;
+  }
+
+  .title-main {
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 4.8vw, 40px);
+    line-height: 1.2;
+    color: var(--brown-dark);
+    font-weight: normal;
+    margin-bottom: 10px;
+  }
+
+  .dedication {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(16px, 2.4vw, 19px);
+    color: var(--brown-soft);
+    margin-bottom: 24px;
+  }
+
+  .hint-mini {
+    font-size: 12.5px;
+    color: var(--brown-soft);
+    margin-top: 18px;
+    line-height: 1.5;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--rose-deep), #c9868d);
+    color: #fffaf5;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 34px;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(201, 134, 141, 0.42);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(201, 134, 141, 0.5);
+    filter: brightness(1.03);
+  }
+  .btn-primary:active { transform: translateY(0) scale(0.97); }
+
+  .btn-secondary {
+    background: rgba(253, 246, 236, 0.9);
+    color: var(--brown-dark);
+    border: 1.5px solid rgba(140, 109, 98, 0.35);
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.2s ease;
+  }
+  .btn-secondary:hover { background: #fffaf2; transform: translateY(-1px); }
+  .btn-secondary:active { transform: scale(0.97); }
+
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* ===== MODAL DE NOTAS, OBJETOS Y CARTA ===== */
+  .note-card {
+    max-width: 500px;
+    text-align: left;
+    padding: 28px 30px;
+  }
+  .note-card.letter-card {
+    max-width: 600px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .note-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    padding-bottom: 10px;
+  }
+  .note-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+  .note-title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    color: var(--brown-dark);
+    font-weight: normal;
+  }
+  .note-subtitle {
+    font-size: 12px;
+    color: var(--sage-deep);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .note-body {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.72;
+    color: var(--brown-dark);
+    white-space: pre-wrap;
+    overflow-y: auto;
+    padding-right: 4px;
+    user-select: text;
+  }
+  .note-photo-preview {
+    width: 100%;
+    height: 190px;
+    border-radius: 14px;
+    border: 6px solid #fffdf9;
+    box-shadow: 0 8px 20px rgba(78, 58, 50, 0.16);
+    margin: 6px 0 14px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f7e4e6, #e8efe5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .note-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .note-actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* ===== PANEL DE PERSONALIZACIÓN ===== */
+  .custom-card {
+    max-width: 580px;
+    max-height: 88vh;
+    overflow-y: auto;
+    text-align: left;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brown);
+    margin-bottom: 5px;
+  }
+  .field input[type="text"],
+  .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(140, 109, 98, 0.35);
+    background: #fffdf9;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--brown-dark);
+    user-select: text;
+  }
+  .field textarea {
+    font-family: var(--font-serif);
+    min-height: 145px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  .file-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--rose-soft);
+    border: 1px solid var(--rose-deep);
+    color: var(--brown-dark);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .file-label:hover { background: var(--rose); }
+  .file-label input { display: none; }
+  .file-status {
+    font-size: 12px;
+    color: var(--sage-deep);
+  }
+
+  /* ===== CONTROLES TÁCTILES (CELULAR / PANTALLA TÁCTIL) ===== */
+  #touch-controls {
+    position: fixed;
+    bottom: 18px;
+    left: 0;
+    right: 0;
+    padding: 0 18px;
+    display: none;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 25;
+  }
+  #touch-controls.visible {
+    display: flex;
+  }
+  .dpad {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    pointer-events: auto;
+  }
+  .dpad-btn {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(212, 175, 55, 0.55);
+    background: rgba(253, 246, 236, 0.85);
+    color: var(--brown-dark);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(78, 58, 50, 0.18);
+    backdrop-filter: blur(4px);
+    touch-action: none;
+  }
+  .dpad-btn:active, .dpad-btn.pressed {
+    background: var(--rose-soft);
+    transform: scale(0.94);
+  }
+  .dpad-up { top: 0; left: 44px; }
+  .dpad-down { bottom: 0; left: 44px; }
+  .dpad-left { top: 44px; left: 0; }
+  .dpad-right { top: 44px; right: 0; }
+
+  .action-btn {
+    pointer-events: auto;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: linear-gradient(135deg, rgba(232, 180, 184, 0.94), rgba(216, 155, 161, 0.94));
+    color: #fffaf5;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(140, 109, 98, 0.35);
+    touch-action: none;
+  }
+  .action-btn:active { transform: scale(0.92); }
+
+  @media (min-width: 900px) and (pointer: fine) {
+    #touch-controls.auto-hide {
+      opacity: 0.25;
+      transition: opacity 0.3s;
+    }
+    #touch-controls.auto-hide:hover { opacity: 0.95; }
+  }
+
+  /* ===== PANTALLA FINAL ===== */
+  .ending-quote {
+    font-family: var(--font-serif);
+    font-size: clamp(20px, 3.4vw, 26px);
+    letter-spacing: 1px;
+    color: var(--brown-dark);
+    margin: 10px 0 14px;
+    line-height: 1.45;
+  }
+  .ending-sub {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(19px, 3vw, 24px);
+    color: var(--rose-deep);
+    margin-bottom: 26px;
+  }
+
+  /* Footer de ayuda discreto */
+  #controls-bar {
+    position: fixed;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11.5px;
+    color: rgba(110, 84, 73, 0.72);
+    background: rgba(253, 246, 236, 0.72);
+    padding: 3px 12px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  #controls-bar.visible { opacity: 1; }
+  @media (max-width: 700px) {
+    #controls-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" width="960" height="600" aria-label="Un lugar hecho de pequeños detalles"></canvas>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-group">
+      <div class="hud-pill">
+        <span style="color: var(--gold);">✦</span>
+        <span id="hud-location" class="hud-location">La habitación</span>
+      </div>
+      <div class="hud-pill" title="Pequeños detalles encontrados">
+        <div class="obj-slots">
+          <div class="obj-slot" id="slot-flower" title="Flor prensada">🌸</div>
+          <div class="obj-slot" id="slot-photo" title="Pequeña fotografía">🖼️</div>
+          <div class="obj-slot" id="slot-letter" title="Carta doblada">✉️</div>
+        </div>
+        <span id="obj-count" style="font-size: 12px; color: var(--brown-soft);">0/3</span>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <button id="btn-music" class="icon-btn" title="Activar o desactivar música" aria-label="Música">♪</button>
+      <button id="btn-pause" class="icon-btn" title="Pausa y personalización" aria-label="Pausa">☰</button>
+    </div>
+  </div>
+
+  <div id="controls-bar">Mover: WASD o Flechas · Interactuar: Espacio, E o clic</div>
+  <div id="toast" role="status"></div>
+
+  <!-- Controles táctiles -->
+  <div id="touch-controls">
+    <div class="dpad">
+      <button class="dpad-btn dpad-up" data-dir="up" aria-label="Arriba">▲</button>
+      <button class="dpad-btn dpad-down" data-dir="down" aria-label="Abajo">▼</button>
+      <button class="dpad-btn dpad-left" data-dir="left" aria-label="Izquierda">◀</button>
+      <button class="dpad-btn dpad-right" data-dir="right" aria-label="Derecha">▶</button>
+    </div>
+    <button class="action-btn" id="btn-touch-action" aria-label="Interactuar">✦</button>
+  </div>
+
+  <!-- Transición suave -->
+  <div id="fade-overlay">
+    <div id="fade-quote"></div>
+  </div>
+
+  <!-- Menú inicial -->
+  <div id="start-screen" class="screen-overlay active">
+    <div class="card">
+      <div class="ornament">✦ ❀ ✦</div>
+      <h1 class="title-main">Un lugar hecho de pequeños detalles</h1>
+      <p class="dedication" id="start-dedication">Para Ana, en sus 19 años</p>
+      <button class="btn-primary" id="btn-start">Comenzar</button>
+      <div class="hint-mini">
+        Usa <strong>WASD</strong> o las <strong>flechas</strong> para caminar<br />
+        <strong>Espacio</strong>, <strong>E</strong> o clic para descubrir detalles
+      </div>
+    </div>
+  </div>
+
+  <!-- Pausa -->
+  <div id="pause-screen" class="screen-overlay">
+    <div class="card" style="max-width: 400px;">
+      <div class="ornament">❀</div>
+      <h2 class="title-main" style="font-size: 28px;">Un respiro</h2>
+      <p class="dedication" style="margin-bottom: 18px;">Todo sigue esperándote aquí.</p>
+      <div class="btn-stack">
+        <button class="btn-primary" id="btn-resume">Continuar</button>
+        <button class="btn-secondary" id="btn-open-custom">✎ Personalizar regalo</button>
+        <button class="btn-secondary" id="btn-restart-pause">↺ Volver a empezar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Nota / Objeto / Carta -->
+  <div id="note-screen" class="screen-overlay">
+    <div class="card note-card" id="note-card-box">
+      <div class="note-header">
+        <div class="note-icon" id="note-icon">✉️</div>
+        <div>
+          <div class="note-subtitle" id="note-subtitle">Detalle</div>
+          <h3 class="note-title" id="note-title">Nota</h3>
+        </div>
+      </div>
+      <div id="note-photo-container" style="display:none;"></div>
+      <div class="note-body" id="note-body"></div>
+      <div class="note-actions">
+        <button class="btn-primary" id="btn-close-note" style="padding: 10px 26px; font-size: 15px;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de Personalización -->
+  <div id="custom-screen" class="screen-overlay">
+    <div class="card custom-card">
+      <div class="note-header">
+        <div class="note-icon">✎</div>
+        <div>
+          <div class="note-subtitle">Opcional</div>
+          <h3 class="note-title">Personalizar detalles</h3>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="input-name">Nombre de la protagonista</label>
+        <input type="text" id="input-name" value="Ana" maxlength="24" />
+      </div>
+
+      <div class="field">
+        <label for="input-letter">Texto de la carta final</label>
+        <textarea id="input-letter"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Fotografías de los marcos (opcional, locales)</label>
+        <div class="file-row">
+          <label class="file-label">
+            🖼️ Marco 1
+            <input type="file" id="input-photo-0" accept="image/*" />
+          </label>
+          <label class="file-label">
+            🖼️ Marco 2
+            <input type="file" id="input-photo-1" accept="image/*" />
+          </label>
+          <label class="file-label">
+            🖼️ Marco 3
+            <input type="file" id="input-photo-2" accept="image/*" />
+          </label>
+          <span class="file-status" id="photo-status">Marcos ilustrados activos</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Música local (MP3/OGG/WAV opcional)</label>
+        <div class="file-row">
+          <label class="file-label">
+            ♪ Cargar archivo de música
+            <input type="file" id="input-music" accept="audio/*" />
+          </label>
+          <span class="file-status" id="music-status">Usando caja de música suave</span>
+        </div>
+      </div>
+
+      <div class="note-actions">
+        <button class="btn-secondary" id="btn-cancel-custom">Cancelar</button>
+        <button class="btn-primary" id="btn-save-custom" style="padding: 10px 26px; font-size: 15px;">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla Final -->
+  <div id="ending-screen" class="screen-overlay">
+    <div class="card">
+      <div class="ornament">✦ ❀ ✦</div>
+      <div class="ending-quote">FIN… O QUIZÁ SOLO SEA<br />OTRO PEQUEÑO RECUERDO.</div>
+      <div class="ending-sub" id="ending-sub">Feliz cumpleaños, Ana. ❤️</div>
+      <div class="btn-stack" style="align-items: center;">
+        <button class="btn-primary" id="btn-replay">Volver a recorrer</button>
+        <button class="btn-secondary" id="btn-ending-close">Quedarme en el rincón</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="custom-audio" loop></audio>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== CONFIGURACIÓN Y TEXTOS PERSONALIZABLES =====
+  const DEFAULT_LETTER = `Ana, hoy quiero celebrar tus 19 años y, sobre todo, celebrar a la persona que eres.
+
+Me gusta esa imaginación tuya, tu manera de ver las cosas, tu carácter y esos pequeños detalles que hacen que seas tú.
+
+A veces pienso que lo bonito de conocer a alguien no está solamente en los grandes momentos, sino también en todas esas pequeñas cosas que se van quedando: una conversación, una ocurrencia, una risa, un dibujo o unas palabras que llegan justo cuando hacen falta.
+
+Ojalá este pequeño regalo consiga sacarte una sonrisa. Lo preparé pensando en ti, porque mereces que tu cumpleaños tenga detalles especiales.
+
+Que esta nueva etapa te traiga experiencias bonitas, sueños cumplidos, mucha felicidad y motivos para seguir siendo esa persona tan particular que eres.
+
+Feliz cumpleaños, Ana. Por tus 19 años y por todas las cosas bonitas que todavía te esperan.`;
+
+  const config = {
+    name: 'Ana',
+    finalLetter: DEFAULT_LETTER,
+    photos: [null, null, null] // DataURLs opcionales para reemplazar marcos ilustrados
+  };
+
+  // ===== CANVAS =====
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 960;
+  const H = 600;
+
+  // ===== REFERENCIAS UI =====
+  const hud = document.getElementById('hud');
+  const hudLocation = document.getElementById('hud-location');
+  const controlsBar = document.getElementById('controls-bar');
+  const touchControls = document.getElementById('touch-controls');
+  const toastEl = document.getElementById('toast');
+  const fadeOverlay = document.getElementById('fade-overlay');
+  const fadeQuote = document.getElementById('fade-quote');
+
+  const startScreen = document.getElementById('start-screen');
+  const pauseScreen = document.getElementById('pause-screen');
+  const noteScreen = document.getElementById('note-screen');
+  const customScreen = document.getElementById('custom-screen');
+  const endingScreen = document.getElementById('ending-screen');
+
+  const slotFlower = document.getElementById('slot-flower');
+  const slotPhoto = document.getElementById('slot-photo');
+  const slotLetter = document.getElementById('slot-letter');
+  const objCount = document.getElementById('obj-count');
+
+  const btnMusic = document.getElementById('btn-music');
+  const customAudio = document.getElementById('custom-audio');
+
+  // ===== MOTOR DE MÚSICA (Web Audio API suave + soporte MP3 local) =====
+  const musicEngine = {
+    ctx: null,
+    enabled: false,
+    useCustom: false,
+    timer: null,
+    step: 0,
+    // Acordes cálidos y tranquilos (Do mayor / Fa maj7 / Sol / La m7)
+    notes: [
+      261.63, 329.63, 392.00, 493.88,
+      293.66, 349.23, 440.00, 523.25,
+      220.00, 261.63, 329.63, 392.00,
+      174.61, 220.00, 261.63, 329.63
+    ],
+    playNote(freq, duration = 2.4, vol = 0.045) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc2.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      const g2 = this.ctx.createGain();
+      g2.gain.value = 0.14;
+
+      osc.connect(gain);
+      osc2.connect(g2);
+      g2.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
+    },
+    start() {
+      this.enabled = true;
+      btnMusic.classList.remove('muted');
+      btnMusic.textContent = '♪';
+      if (this.useCustom && customAudio.src) {
+        customAudio.volume = 0.45;
+        customAudio.play().catch(() => {});
+        return;
+      }
+      try {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.timer) clearInterval(this.timer);
+        this.playNote(this.notes[this.step % this.notes.length]);
+        this.step++;
+        this.timer = setInterval(() => {
+          if (!this.enabled || this.useCustom) return;
+          const idx = this.step % this.notes.length;
+          this.playNote(this.notes[idx], 2.8, idx % 4 === 0 ? 0.055 : 0.036);
+          this.step++;
+        }, 1250);
+      } catch (e) {
+        // Silencioso si el navegador bloquea audio
+      }
+    },
+    stop() {
+      this.enabled = false;
+      btnMusic.classList.add('muted');
+      btnMusic.textContent = '♪̸';
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+      customAudio.pause();
+    },
+    toggle() {
+      if (this.enabled) this.stop();
+      else this.start();
+    },
+    chime() {
+      if (!this.enabled || this.useCustom || !this.ctx) return;
+      this.playNote(523.25, 1.2, 0.06);
+      setTimeout(() => this.playNote(659.25, 1.4, 0.055), 110);
+      setTimeout(() => this.playNote(783.99, 1.8, 0.05), 220);
+    }
+  };
+
+  // ===== ESTADO DEL JUEGO =====
+  let mode = 'start'; // start | playing | paused | note | custom | ending | transition
+  let currentScene = 'room'; // room | garden | memories
+  let animTime = 0;
+  let toastTimer = null;
+  let onNoteClose = null;
+  let unlockedNotified = false;
+  let enteredMemoriesOnce = false;
+
+  const collected = {
+    flower: false,
+    photo: false,
+    letter: false
+  };
+
+  const player = {
+    x: 480,
+    y: 370,
+    w: 28,
+    h: 22,
+    speed: 195,
+    dir: 'down',
+    moving: false,
+    walkPhase: 0
+  };
+
+  // Teclado y tacto
+  const keys = { up: false, down: false, left: false, right: false };
+
+  // Partículas suaves de luz/polvo
+  const particles = Array.from({ length: 28 }, (_, i) => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 1.5 + Math.random() * 2.5,
+    vx: (Math.random() - 0.5) * 12,
+    vy: -6 - Math.random() * 10,
+    phase: Math.random() * Math.PI * 2,
+    gold: i % 3 === 0
+  }));
+
+  // Mariposa en el jardín
+  const butterfly = {
+    x: 700,
+    y: 390,
+    baseX: 700,
+    baseY: 390
+  };
+
+  // ===== DEFINICIÓN DE ESCENARIOS =====
+  // Colisiones (rectángulos sólidos x, y, w, h)
+  const colliders = {
+    room: [
+      { x: 0, y: 0, w: W, h: 128 },          // Pared superior
+      { x: 0, y: 0, w: 68, h: H },           // Pared izquierda
+      { x: W - 68, y: 0, w: 68, h: H },      // Pared derecha
+      { x: 0, y: H - 56, w: 405, h: 56 },    // Pared inferior izq
+      { x: 555, y: H - 56, w: 405, h: 56 },  // Pared inferior der
+      { x: 100, y: 145, w: 195, h: 165 },    // Cama
+      { x: 645, y: 136, w: 205, h: 90 },     // Escritorio
+      { x: 112, y: 410, w: 62, h: 62 }       // Mesa baja / planta
+    ],
+    garden: [
+      { x: 0, y: 0, w: 405, h: 122 },        // Seto superior izq
+      { x: 555, y: 0, w: 405, h: 122 },      // Seto superior der
+      { x: 0, y: 0, w: 62, h: H },           // Seto izq
+      { x: W - 62, y: 0, w: 62, h: H },      // Seto der
+      { x: 0, y: H - 56, w: 405, h: 56 },    // Seto inferior izq
+      { x: 555, y: H - 56, w: 405, h: 56 },  // Seto inferior der
+      { x: 115, y: 155, w: 96, h: 74 },      // Árbol sup izq
+      { x: 740, y: 155, w: 100, h: 74 },     // Árbol sup der
+      { x: 640, y: 365, w: 135, h: 48 },     // Banca
+      { x: 135, y: 380, w: 92, h: 70 }       // Árbol inf izq
+    ],
+    memories: [
+      { x: 0, y: 0, w: W, h: 132 },          // Pared superior
+      { x: 0, y: 0, w: 72, h: H },           // Pared izquierda
+      { x: W - 72, y: 0, w: 72, h: H },      // Pared derecha
+      { x: 0, y: H - 54, w: 405, h: 54 },    // Pared inferior izq
+      { x: 555, y: H - 54, w: 405, h: 54 },  // Pared inferior der
+      { x: 345, y: 268, w: 270, h: 106 }     // Mesa de celebración
+    ]
+  };
+
+  function allCollected() {
+    return collected.flower && collected.photo && collected.letter;
+  }
+
+  function getInteractables(scene) {
+    if (scene === 'room') {
+      return [
+        {
+          id: 'room-note',
+          x: 745, y: 222, r: 62,
+          label: 'Examinar cuaderno',
+          action: () => showNote(
+            'Tu cuaderno de dibujo',
+            'En el escritorio',
+            '✏️',
+            `Hay hojas con trazos suaves, ideas nacidas de la imaginación y una pequeña nota doblada entre ellas:\n\n«No hace falta que todo sea grande para ser bonito. A veces basta con prestar atención a los pequeños detalles».`
+          )
+        },
+        {
+          id: 'room-flower',
+          x: 144, y: 440, r: 62,
+          label: collected.flower ? 'Flor prensada (recogida)' : 'Recoger flor prensada',
+          highlight: !collected.flower,
+          action: () => {
+            if (collected.flower) {
+              showNote('Flor prensada', 'Detalle 1 de 3', '🌸', 'Ya la guardaste con cuidado. Su color suave todavía parece guardar un poco de luz.');
+              return;
+            }
+            collected.flower = true;
+            updateInventoryUI();
+            musicEngine.chime();
+            showNote(
+              'Una flor prensada',
+              'Objeto especial 1 de 3',
+              '🌸',
+              'Encontraste una pequeña flor prensada entre unas hojas de papel crema.\n\n«Hay detalles sencillos que no hacen ruido, pero se quedan mucho tiempo en la memoria».',
+              checkUnlockCelebration
+            );
+          }
+        },
+        {
+          id: 'room-frames',
+          x: 425, y: 138, r: 58,
+          label: 'Mirar fotografías',
+          action: () => showNote(
+            'Pequeños marcos en la pared',
+            'Un lugar cálido',
+            '🖼️',
+            'Son marcos llenos de luz y calma. Si quieres, desde el menú de pausa puedes sustituirlos por fotografías reales.',
+            null,
+            0
+          )
+        },
+        {
+          id: 'door-to-garden',
+          x: 480, y: 540, r: 68,
+          label: 'Salir al jardín',
+          action: () => changeScene('garden', 480, 488, 'up')
+        }
+      ];
+    }
+
+    if (scene === 'garden') {
+      return [
+        {
+          id: 'garden-photo',
+          x: 245, y: 270, r: 62,
+          label: collected.photo ? 'Fotografía (recogida)' : 'Recoger fotografía',
+          highlight: !collected.photo,
+          action: () => {
+            if (collected.photo) {
+              showNote('Pequeña fotografía', 'Detalle 2 de 3', '🖼️', 'Ya la llevas contigo. Un pequeño marco guardado con cariño.', null, 1);
+              return;
+            }
+            collected.photo = true;
+            updateInventoryUI();
+            musicEngine.chime();
+            showNote(
+              'Una pequeña fotografía',
+              'Objeto especial 2 de 3',
+              '🖼️',
+              'Al pie de los árboles descansa una pequeña fotografía en un marco cálido.\n\n«Incluso a la distancia, las palabras, las risas y los pequeños detalles acercan mucho más de lo que parece».',
+              checkUnlockCelebration,
+              1
+            );
+          }
+        },
+        {
+          id: 'garden-bench',
+          x: 705, y: 405, r: 68,
+          label: collected.letter ? 'Leer banca' : 'Recoger carta doblada',
+          highlight: !collected.letter,
+          action: () => {
+            if (collected.letter) {
+              showNote(
+                'La banca del jardín',
+                'Pequeña sorpresa escondida',
+                '🦋',
+                'Una mariposa de tonos dorados descansa un instante sobre la madera.\n\n«Ojalá algún día podamos compartir conversaciones y momentos tranquilos también en persona».'
+              );
+              return;
+            }
+            collected.letter = true;
+            updateInventoryUI();
+            musicEngine.chime();
+            showNote(
+              'Una carta doblada',
+              'Objeto especial 3 de 3',
+              '✉️',
+              'Sobre la banca hay un sobre pequeño doblado con cuidado.\n\n«Me gusta tu forma particular de ver las cosas, tu carácter y la imaginación con la que haces tuyo cada pequeño detalle».',
+              checkUnlockCelebration
+            );
+          }
+        },
+        {
+          id: 'garden-to-room',
+          x: 480, y: 540, r: 68,
+          label: 'Volver a la habitación',
+          action: () => changeScene('room', 480, 482, 'up')
+        },
+        {
+          id: 'garden-to-memories',
+          x: 480, y: 126, r: 72,
+          label: allCollected() ? 'Entrar al rincón de los recuerdos' : 'Puerta cerrada (reúne los 3 detalles)',
+          highlight: allCollected(),
+          action: () => {
+            if (!allCollected()) {
+              const left = 3 - (collected.flower + collected.photo + collected.letter);
+              showToast(`Aún te ${left === 1 ? 'falta 1 pequeño detalle' : `faltan ${left} pequeños detalles`} por encontrar.`);
+              return;
+            }
+            const quote = !enteredMemoriesOnce
+              ? '«Hay personas que convierten los pequeños detalles en algo inolvidable».'
+              : '';
+            enteredMemoriesOnce = true;
+            changeScene('memories', 480, 472, 'up', quote);
+          }
+        }
+      ];
+    }
+
+    // memories
+    return [
+      {
+        id: 'memories-table',
+        x: 480, y: 365, r: 92,
+        label: 'Abrir la carta especial',
+        highlight: true,
+        action: () => {
+          showNote(
+            `Para ${config.name}`,
+            'En tus 19 años',
+            '🎂',
+            config.finalLetter.replace(/\bAna\b/g, config.name),
+            () => {
+              document.getElementById('ending-sub').textContent = `Feliz cumpleaños, ${config.name}. ❤️`;
+              mode = 'ending';
+              endingScreen.classList.add('active');
+            },
+            null,
+            true
+          );
+        }
+      },
+      {
+        id: 'memories-frames',
+        x: 480, y: 138, r: 80,
+        label: 'Ver recuerdos',
+        action: () => showNote(
+          'Muro de recuerdos',
+          'Rincón especial',
+          '🖼️',
+          'Tres marcos iluminados por guirnaldas cálidas. Puedes personalizar estas imágenes desde el menú de pausa.',
+          null,
+          2
+        )
+      },
+      {
+        id: 'memories-to-garden',
+        x: 480, y: 540, r: 68,
+        label: 'Volver al jardín',
+        action: () => changeScene('garden', 480, 178, 'down')
+      }
+    ];
+  }
+
+  function checkUnlockCelebration() {
+    if (allCollected() && !unlockedNotified) {
+      unlockedNotified = true;
+      setTimeout(() => {
+        showToast('✦ Se abrió el arco hacia el rincón de los recuerdos en el jardín ✦', 4500);
+      }, 280);
+    }
+  }
+
+  function updateInventoryUI() {
+    slotFlower.classList.toggle('found', collected.flower);
+    slotPhoto.classList.toggle('found', collected.photo);
+    slotLetter.classList.toggle('found', collected.letter);
+    const total = (collected.flower ? 1 : 0) + (collected.photo ? 1 : 0) + (collected.letter ? 1 : 0);
+    objCount.textContent = `${total}/3`;
+  }
+
+  function showToast(msg, ms = 3000) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  function showNote(title, subtitle, icon, body, callback = null, photoIdx = null, isLetter = false) {
+    mode = 'note';
+    const box = document.getElementById('note-card-box');
+    box.classList.toggle('letter-card', isLetter);
+    document.getElementById('note-title').textContent = title;
+    document.getElementById('note-subtitle').textContent = subtitle;
+    document.getElementById('note-icon').textContent = icon;
+    document.getElementById('note-body').textContent = body;
+    document.getElementById('btn-close-note').textContent = isLetter ? 'Cerrar carta' : 'Guardar';
+
+    const photoContainer = document.getElementById('note-photo-container');
+    if (photoIdx !== null && config.photos[photoIdx]) {
+      photoContainer.style.display = 'block';
+      photoContainer.innerHTML = `<div class="note-photo-preview"><img src="${config.photos[photoIdx]}" alt="Fotografía personalizada" /></div>`;
+    } else {
+      photoContainer.style.display = 'none';
+      photoContainer.innerHTML = '';
+    }
+
+    onNoteClose = callback;
+    noteScreen.classList.add('active');
+  }
+
+  function closeNote() {
+    noteScreen.classList.remove('active');
+    const cb = onNoteClose;
+    onNoteClose = null;
+    mode = 'playing';
+    if (typeof cb === 'function') cb();
+  }
+
+  function changeScene(nextScene, x, y, dir = 'down', quoteText = '') {
+    if (mode === 'transition') return;
+    mode = 'transition';
+    fadeQuote.textContent = quoteText;
+    fadeQuote.classList.remove('show');
+    fadeOverlay.classList.add('active');
+
+    setTimeout(() => {
+      currentScene = nextScene;
+      player.x = x;
+      player.y = y;
+      player.dir = dir;
+      updateLocationLabel();
+      if (quoteText) fadeQuote.classList.add('show');
+    }, 360);
+
+    setTimeout(() => {
+      fadeQuote.classList.remove('show');
+      fadeOverlay.classList.remove('active');
+      mode = 'playing';
+    }, quoteText ? 2600 : 720);
+  }
+
+  function updateLocationLabel() {
+    const names = {
+      room: 'La habitación',
+      garden: 'El jardín',
+      memories: 'El rincón de los recuerdos'
+    };
+    hudLocation.textContent = names[currentScene] || 'Un lugar especial';
+  }
+
+  // ===== INTERACCIÓN =====
+  function getNearestInteractable() {
+    const list = getInteractables(currentScene);
+    let best = null;
+    let bestDist = Infinity;
+    for (const item of list) {
+      const d = Math.hypot(player.x - item.x, player.y - item.y);
+      if (d < item.r && d < bestDist) {
+        best = item;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  function tryInteract() {
+    if (mode !== 'playing') return;
+    const item = getNearestInteractable();
+    if (item) item.action();
+  }
+
+  // ===== COLISIONES =====
+  function collides(x, y) {
+    const halfW = player.w / 2;
+    const halfH = player.h / 2;
+    const list = colliders[currentScene];
+    for (const c of list) {
+      if (
+        x + halfW > c.x &&
+        x - halfW < c.x + c.w &&
+        y + halfH > c.y &&
+        y - halfH < c.y + c.h
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ===== ACTUALIZACIÓN =====
+  function update(dt) {
+    animTime += dt;
+
+    // Partículas
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+      if (p.x < -10) p.x = W + 10;
+      if (p.x > W + 10) p.x = -10;
+    }
+
+    // Mariposa
+    butterfly.x = butterfly.baseX + Math.sin(animTime * 1.1) * 42;
+    butterfly.y = butterfly.baseY + Math.cos(animTime * 1.7) * 18;
+
+    if (mode !== 'playing') {
+      player.moving = false;
+      return;
+    }
+
+    let dx = 0;
+    let dy = 0;
+    if (keys.up) dy -= 1;
+    if (keys.down) dy += 1;
+    if (keys.left) dx -= 1;
+    if (keys.right) dx += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        player.dir = dx > 0 ? 'right' : 'left';
+      } else {
+        player.dir = dy > 0 ? 'down' : 'up';
+      }
+      const nx = player.x + dx * player.speed * dt;
+      const ny = player.y + dy * player.speed * dt;
+      if (!collides(nx, player.y)) player.x = nx;
+      if (!collides(player.x, ny)) player.y = ny;
+
+      player.moving = true;
+      player.walkPhase += dt * 10;
+    } else {
+      player.moving = false;
+    }
+  }
+
+  // ===== FUNCIONES AUXILIARES DE DIBUJO =====
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawSparkle(x, y, size, color = '#f0d68a') {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.quadraticCurveTo(0, 0, size, 0);
+    ctx.quadraticCurveTo(0, 0, 0, size);
+    ctx.quadraticCurveTo(0, 0, -size, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -size);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawIllustratedFrame(x, y, w, h, photoIndex) {
+    // Sombra
+    ctx.fillStyle = 'rgba(78, 58, 50, 0.16)';
+    roundRect(x + 3, y + 4, w, h, 4);
+    ctx.fill();
+    // Marco dorado/madera
+    ctx.fillStyle = '#8c6d62';
+    roundRect(x, y, w, h, 4);
+    ctx.fill();
+    ctx.fillStyle = '#fdf6ec';
+    roundRect(x + 4, y + 4, w - 8, h - 8, 2);
+    ctx.fill();
+
+    // Contenido ilustrado o foto real
+    const imgSrc = config.photos[photoIndex];
+    if (imgSrc) {
+      if (!drawIllustratedFrame.cache) drawIllustratedFrame.cache = {};
+      if (!drawIllustratedFrame.cache[imgSrc]) {
+        const im = new Image();
+        im.src = imgSrc;
+        drawIllustratedFrame.cache[imgSrc] = im;
+      }
+      const im = drawIllustratedFrame.cache[imgSrc];
+      if (im.complete && im.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x + 6, y + 6, w - 12, h - 12);
+        ctx.clip();
+        ctx.drawImage(im, x + 6, y + 6, w - 12, h - 12);
+        ctx.restore();
+        return;
+      }
+    }
+
+    const grad = ctx.createLinearGradient(x, y, x, y + h);
+    if (photoIndex === 0) {
+      grad.addColorStop(0, '#f5d2d6');
+      grad.addColorStop(1, '#fdf0e2');
+    } else if (photoIndex === 1) {
+      grad.addColorStop(0, '#d6e3cf');
+      grad.addColorStop(1, '#f4ecdc');
+    } else {
+      grad.addColorStop(0, '#f0d68a');
+      grad.addColorStop(1, '#e8b4b8');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
+    drawSparkle(x + w / 2, y + h / 2, 7, 'rgba(255,255,255,0.85)');
+  }
+
+  function drawFlowerPatch(x, y, color = '#e8b4b8') {
+    const sway = Math.sin(animTime * 2 + x * 0.05) * 1.5;
+    ctx.fillStyle = '#849a7c';
+    ctx.beginPath();
+    ctx.ellipse(x - 6, y + 4, 6, 3, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(x + 6, y + 4, 6, 3, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = color;
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5;
+      ctx.beginPath();
+      ctx.arc(x + sway + Math.cos(a) * 5, y + Math.sin(a) * 5, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#f0d68a';
+    ctx.beginPath();
+    ctx.arc(x + sway, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawTree(x, y, size = 1) {
+    // Sombra
+    ctx.fillStyle = 'rgba(78, 58, 50, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 28 * size, 52 * size, 22 * size, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tronco
+    ctx.fillStyle = '#8c6d62';
+    roundRect(x - 10 * size, y - 4 * size, 20 * size, 36 * size, 6);
+    ctx.fill();
+
+    // Copa verde salvia en capas
+    const sway = Math.sin(animTime * 1.2 + x * 0.02) * 2.5;
+    ctx.fillStyle = '#849a7c';
+    ctx.beginPath();
+    ctx.arc(x + sway, y - 24 * size, 48 * size, 0, Math.PI * 2);
+    ctx.arc(x - 28 * size + sway, y - 6 * size, 32 * size, 0, Math.PI * 2);
+    ctx.arc(x + 28 * size + sway, y - 6 * size, 32 * size, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#a8b8a0';
+    ctx.beginPath();
+    ctx.arc(x - 6 * size + sway, y - 34 * size, 34 * size, 0, Math.PI * 2);
+    ctx.arc(x + 18 * size + sway, y - 16 * size, 24 * size, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pequeñas flores en el árbol
+    ctx.fillStyle = '#f7e4e6';
+    ctx.beginPath();
+    ctx.arc(x - 18 * size + sway, y - 28 * size, 4, 0, Math.PI * 2);
+    ctx.arc(x + 16 * size + sway, y - 36 * size, 3.5, 0, Math.PI * 2);
+    ctx.arc(x + 6 * size + sway, y - 12 * size, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawStringLights(x1, y1, x2, y2, count = 8, sag = 22) {
+    ctx.strokeStyle = 'rgba(110, 84, 73, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2 + sag;
+    ctx.quadraticCurveTo(mx, my, x2, y2);
+    ctx.stroke();
+
+    for (let i = 1; i < count; i++) {
+      const t = i / count;
+      const lx = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * mx + t * t * x2;
+      const ly = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * my + t * t * y2;
+      const pulse = 0.75 + 0.25 * Math.sin(animTime * 3 + i * 1.1);
+
+      const g = ctx.createRadialGradient(lx, ly + 4, 1, lx, ly + 4, 18 * pulse);
+      g.addColorStop(0, 'rgba(240, 214, 138, 0.65)');
+      g.addColorStop(1, 'rgba(240, 214, 138, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(lx, ly + 4, 18 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff5cf';
+      ctx.beginPath();
+      ctx.arc(lx, ly + 4, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // ===== DIBUJO DE ESCENARIO 1: LA HABITACIÓN =====
+  function drawRoom() {
+    // Suelo de madera suave
+    ctx.fillStyle = '#ead8c3';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(140, 109, 98, 0.14)';
+    ctx.lineWidth = 1;
+    for (let y = 130; y < H; y += 36) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    // Paredes crema con papel tapiz sutil
+    ctx.fillStyle = '#f8efe2';
+    ctx.fillRect(0, 0, W, 128);
+    ctx.fillStyle = '#d9c6b0';
+    ctx.fillRect(0, 120, W, 8);
+    // Paredes laterales e inferior
+    ctx.fillStyle = '#d9c6b0';
+    ctx.fillRect(0, 0, 68, H);
+    ctx.fillRect(W - 68, 0, 68, H);
+    ctx.fillRect(0, H - 56, 405, 56);
+    ctx.fillRect(555, H - 56, 405, 56);
+
+    // Alfombra central rosa empolvado
+    ctx.fillStyle = 'rgba(232, 180, 184, 0.65)';
+    roundRect(305, 255, 350, 200, 28);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 250, 242, 0.85)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 6]);
+    roundRect(321, 271, 318, 168, 22);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Ventana cálida
+    ctx.fillStyle = '#8c6d62';
+    roundRect(210, 28, 130, 76, 8);
+    ctx.fill();
+    const sky = ctx.createLinearGradient(210, 28, 210, 104);
+    sky.addColorStop(0, '#f7e5c8');
+    sky.addColorStop(1, '#fbead7');
+    ctx.fillStyle = sky;
+    roundRect(218, 36, 114, 60, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#8c6d62';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(275, 36);
+    ctx.lineTo(275, 96);
+    ctx.moveTo(218, 66);
+    ctx.lineTo(332, 66);
+    ctx.stroke();
+
+    // Haz de luz cálida
+    const light = ctx.createLinearGradient(275, 104, 340, 320);
+    light.addColorStop(0, 'rgba(255, 242, 204, 0.34)');
+    light.addColorStop(1, 'rgba(255, 242, 204, 0)');
+    ctx.fillStyle = light;
+    ctx.beginPath();
+    ctx.moveTo(218, 104);
+    ctx.lineTo(332, 104);
+    ctx.lineTo(440, 320);
+    ctx.lineTo(200, 320);
+    ctx.closePath();
+    ctx.fill();
+
+    // Marcos en la pared
+    drawIllustratedFrame(402, 42, 44, 52, 0);
+    drawIllustratedFrame(456, 36, 48, 58, 1);
+
+    // Cama acogedora
+    ctx.fillStyle = 'rgba(78, 58, 50, 0.14)';
+    roundRect(106, 151, 195, 165, 16);
+    ctx.fill();
+    ctx.fillStyle = '#8c6d62';
+    roundRect(100, 145, 195, 165, 16);
+    ctx.fill();
+    ctx.fillStyle = '#fffcf7';
+    roundRect(110, 155, 175, 145, 12);
+    ctx.fill();
+    // Manta rosa empolvado
+    ctx.fillStyle = '#e8b4b8';
+    roundRect(110, 210, 175, 90, 12);
+    ctx.fill();
+    ctx.fillStyle = '#d89ba1';
+    ctx.fillRect(110, 210, 175, 12);
+    // Almohada
+    ctx.fillStyle = '#fdf6ec';
+    ctx.strokeStyle = '#e0d2be';
+    ctx.lineWidth = 2;
+    roundRect(142, 164, 110, 36, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Escritorio con cuaderno de dibujo
+    ctx.fillStyle = 'rgba(78, 58, 50, 0.14)';
+    roundRect(651, 142, 205, 90, 10);
+    ctx.fill();
+    ctx.fillStyle = '#a07d6d';
+    roundRect(645, 136, 205, 90, 10);
+    ctx.fill();
+    ctx.fillStyle = '#b49281';
+    roundRect(652, 142, 191, 78, 8);
+    ctx.fill();
+    // Cuaderno abierto
+    ctx.fillStyle = '#fffdf9';
+    roundRect(710, 158, 62, 44, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#d89ba1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(741, 158);
+    ctx.lineTo(741, 202);
+    ctx.stroke();
+    // Lápices
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(784, 164);
+    ctx.lineTo(796, 196);
+    ctx.stroke();
+    // Jarrón con flores
+    ctx.fillStyle = '#a8b8a0';
+    ctx.beginPath();
+    ctx.arc(675, 172, 12, 0, Math.PI * 2);
+    ctx.fill();
+    drawFlowerPatch(675, 166, '#f7e4e6');
+
+    // Mesa baja con flor prensada (Objeto 1)
+    ctx.fillStyle = '#a07d6d';
+    ctx.beginPath();
+    ctx.arc(143, 441, 31, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f8efe2';
+    ctx.beginPath();
+    ctx.arc(143, 441, 25, 0, Math.PI * 2);
+    ctx.fill();
+    if (!collected.flower) {
+      drawFlowerPatch(143, 441, '#e8b4b8');
+      drawSparkle(143 + Math.sin(animTime * 3) * 14, 422, 7 + Math.sin(animTime * 4) * 2);
+    }
+
+    // Puerta inferior hacia el jardín
+    ctx.fillStyle = '#f5e9d9';
+    ctx.fillRect(405, H - 56, 150, 56);
+    ctx.fillStyle = '#a8b8a0';
+    roundRect(416, H - 46, 128, 34, 8);
+    ctx.fill();
+    ctx.fillStyle = '#fdf6ec';
+    ctx.font = 'italic 13px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Hacia el jardín ↓', 480, H - 24);
+
+    // Guirnalda cálida
+    drawStringLights(90, 124, W - 90, 124, 9, 18);
+  }
+
+  // ===== DIBUJO DE ESCENARIO 2: EL JARDÍN =====
+  function drawGarden() {
+    // Césped verde salvia cálido
+    ctx.fillStyle = '#b9c7ad';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#adc0a0';
+    for (let i = 0; i < 18; i++) {
+      ctx.beginPath();
+      ctx.ellipse((i * 137) % W, (i * 97 + 120) % H, 45, 22, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Camino de piedra
+    ctx.fillStyle = '#e7dac8';
+    const stones = [
+      [480, 540], [480, 488], [480, 434], [480, 380],
+      [480, 326], [480, 272], [480, 218], [480, 162],
+      [420, 326], [360, 308], [300, 290], [250, 276],
+      [540, 360], [600, 378], [655, 392]
+    ];
+    for (const [sx, sy] of stones) {
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 32, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(140, 109, 98, 0.16)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Setos alrededor
+    ctx.fillStyle = '#738b6b';
+    ctx.fillRect(0, 0, 405, 122);
+    ctx.fillRect(555, 0, 405, 122);
+    ctx.fillRect(0, 0, 62, H);
+    ctx.fillRect(W - 62, 0, 62, H);
+    ctx.fillRect(0, H - 56, 405, 56);
+    ctx.fillRect(555, H - 56, 405, 56);
+
+    // Flores animadas
+    const flowers = [
+      [190, 275, '#e8b4b8'], [290, 465, '#f7e4e6'], [355, 420, '#e8b4b8'],
+      [605, 220, '#f0d68a'], [715, 275, '#e8b4b8'], [820, 445, '#f7e4e6'],
+      [340, 180, '#f7e4e6'], [610, 480, '#e8b4b8']
+    ];
+    for (const [fx, fy, fc] of flowers) drawFlowerPatch(fx, fy, fc);
+
+    // Arco hacia El rincón de los recuerdos
+    const unlocked = allCollected();
+    ctx.fillStyle = unlocked ? '#f6e7c1' : '#8c6d62';
+    roundRect(408, 22, 144, 104, 52);
+    ctx.fill();
+    ctx.fillStyle = unlocked ? '#fff4d4' : '#6e5449';
+    roundRect(422, 36, 116, 90, 42);
+    ctx.fill();
+    ctx.strokeStyle = unlocked ? '#d4af37' : '#a07d6d';
+    ctx.lineWidth = 4;
+    roundRect(410, 24, 140, 102, 50);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.font = 'italic 13px Georgia, serif';
+    ctx.fillStyle = unlocked ? '#6e5449' : '#fdf6ec';
+    ctx.fillText(unlocked ? 'Rincón abierto ↑' : '🔒 3 detalles', 480, 88);
+    if (unlocked) {
+      drawSparkle(480 + Math.sin(animTime * 2) * 32, 48, 8);
+    }
+
+    // Árboles
+    drawTree(163, 185, 1.0);
+    drawTree(790, 185, 1.05);
+    drawTree(181, 412, 0.95);
+
+    // Objeto 2: Pequeña fotografía
+    if (!collected.photo) {
+      drawIllustratedFrame(226, 250, 38, 42, 1);
+      drawSparkle(245, 236 + Math.sin(animTime * 3) * 4, 8);
+    }
+
+    // Banca de madera
+    ctx.fillStyle = 'rgba(78, 58, 50, 0.16)';
+    roundRect(644, 372, 135, 48, 8);
+    ctx.fill();
+    ctx.fillStyle = '#8c6d62';
+    roundRect(640, 365, 135, 48, 8);
+    ctx.fill();
+    ctx.fillStyle = '#a68374';
+    roundRect(646, 371, 123, 16, 4);
+    ctx.fill();
+    roundRect(646, 392, 123, 14, 4);
+    ctx.fill();
+
+    // Objeto 3: Carta doblada sobre la banca
+    if (!collected.letter) {
+      ctx.fillStyle = '#fffcf5';
+      roundRect(692, 374, 30, 20, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#d89ba1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(692, 374);
+      ctx.lineTo(707, 386);
+      ctx.lineTo(722, 374);
+      ctx.stroke();
+      drawSparkle(707, 360 + Math.sin(animTime * 3.2) * 4, 8);
+    }
+
+    // Mariposa animada
+    const wing = Math.abs(Math.sin(animTime * 11)) * 6 + 3;
+    ctx.fillStyle = '#f0d68a';
+    ctx.beginPath();
+    ctx.ellipse(butterfly.x - 4, butterfly.y, wing, 5, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(butterfly.x + 4, butterfly.y, wing, 5, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Puerta regreso a habitación
+    ctx.fillStyle = '#e8b4b8';
+    roundRect(416, H - 46, 128, 34, 8);
+    ctx.fill();
+    ctx.fillStyle = '#fffaf5';
+    ctx.font = 'italic 13px Georgia, serif';
+    ctx.fillText('La habitación ↓', 480, H - 24);
+
+    // Guirnaldas cálidas
+    drawStringLights(70, 120, 410, 150, 7, 24);
+    drawStringLights(550, 150, W - 70, 120, 7, 24);
+  }
+
+  // ===== DIBUJO DE ESCENARIO 3: EL RINCÓN DE LOS RECUERDOS =====
+  function drawMemories() {
+    // Suelo cálido crema-dorado
+    ctx.fillStyle = '#f2e4d3';
+    ctx.fillRect(0, 0, W, H);
+
+    // Pared de fondo rosa empolvado suave
+    const wall = ctx.createLinearGradient(0, 0, 0, 132);
+    wall.addColorStop(0, '#f4dce0');
+    wall.addColorStop(1, '#fbeee6');
+    ctx.fillStyle = wall;
+    ctx.fillRect(0, 0, W, 132);
+
+    // Ventana panorámica de atardecer
+    const winG = ctx.createLinearGradient(0, 26, 0, 108);
+    winG.addColorStop(0, '#e8b4b8');
+    winG.addColorStop(0.55, '#f4d3a1');
+    winG.addColorStop(1, '#fdf2d9');
+    ctx.fillStyle = '#8c6d62';
+    roundRect(140, 22, 160, 90, 10);
+    ctx.fill();
+    ctx.fillStyle = winG;
+    roundRect(148, 30, 144, 74, 6);
+    ctx.fill();
+
+    ctx.fillStyle = '#8c6d62';
+    roundRect(660, 22, 160, 90, 10);
+    ctx.fill();
+    ctx.fillStyle = winG;
+    roundRect(668, 30, 144, 74, 6);
+    ctx.fill();
+
+    // Tres marcos especiales al centro
+    drawIllustratedFrame(402, 34, 46, 56, 0);
+    drawIllustratedFrame(457, 26, 48, 64, 1);
+    drawIllustratedFrame(514, 34, 46, 56, 2);
+
+    // Paredes laterales/inferior
+    ctx.fillStyle = '#e5d0c0';
+    ctx.fillRect(0, 0, 72, H);
+    ctx.fillRect(W - 72, 0, 72, H);
+    ctx.fillRect(0, H - 54, 405, 54);
+    ctx.fillRect(555, H - 54, 405, 54);
+
+    // Alfombra ceremonial
+    ctx.fillStyle = 'rgba(240, 214, 138, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(480, 326, 250, 140, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Flores alrededor
+    const ring = [
+      [250, 260], [230, 355], [275, 425],
+      [710, 260], [730, 355], [685, 425]
+    ];
+    ring.forEach(([fx, fy], i) => drawFlowerPatch(fx, fy, i % 2 === 0 ? '#e8b4b8' : '#f0d68a'));
+
+    // Mesa de celebración
+    ctx.fillStyle = 'rgba(78, 58, 50, 0.16)';
+    roundRect(351, 274, 270, 106, 20);
+    ctx.fill();
+    ctx.fillStyle = '#fffdf8';
+    roundRect(345, 268, 270, 106, 20);
+    ctx.fill();
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 3;
+    roundRect(351, 274, 258, 94, 16);
+    ctx.stroke();
+
+    // Pastel de cumpleaños con 19 velitas animadas
+    const cx = 435, cy = 322;
+    ctx.fillStyle = '#f2e0c8';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 16, 56, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8b4b8';
+    roundRect(cx - 46, cy - 12, 92, 30, 12);
+    ctx.fill();
+    ctx.fillStyle = '#fffaf5';
+    roundRect(cx - 46, cy - 18, 92, 16, 10);
+    ctx.fill();
+
+    // 19 velitas en dos arcos
+    for (let i = 0; i < 19; i++) {
+      const row = i < 10 ? 0 : 1;
+      const col = row === 0 ? i : i - 10;
+      const total = row === 0 ? 10 : 9;
+      const vx = cx - 34 + (col / (total - 1)) * 68;
+      const vy = cy - 22 + row * 7;
+      ctx.fillStyle = i % 2 === 0 ? '#f0d68a' : '#e8b4b8';
+      ctx.fillRect(vx - 1.5, vy - 10, 3, 10);
+
+      // Llama parpadeante
+      const flicker = Math.sin(animTime * 9 + i * 1.4) * 1.2;
+      ctx.fillStyle = '#ffdf7e';
+      ctx.beginPath();
+      ctx.ellipse(vx + flicker * 0.3, vy - 13, 2.3, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Carta especial sobre la mesa
+    ctx.fillStyle = '#fffdf9';
+    roundRect(520, 300, 62, 42, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 2;
+    roundRect(520, 300, 62, 42, 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(520, 300);
+    ctx.lineTo(551, 322);
+    ctx.lineTo(582, 300);
+    ctx.stroke();
+    // Sello corazón
+    ctx.fillStyle = '#d89ba1';
+    ctx.beginPath();
+    ctx.arc(551, 322, 5, 0, Math.PI * 2);
+    ctx.fill();
+    drawSparkle(551, 286 + Math.sin(animTime * 3) * 4, 9);
+
+    // Guirnaldas cálidas superiores
+    drawStringLights(80, 128, W - 80, 128, 12, 24);
+
+    // Salida al jardín
+    ctx.fillStyle = '#a8b8a0';
+    roundRect(416, H - 46, 128, 34, 8);
+    ctx.fill();
+    ctx.fillStyle = '#fffaf5';
+    ctx.font = 'italic 13px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('El jardín ↓', 480, H - 24);
+  }
+
+  // ===== DIBUJO DEL PERSONAJE (ANA) =====
+  function drawPlayer() {
+    const x = player.x;
+    const y = player.y;
+    const step = player.moving ? Math.sin(player.walkPhase) : 0;
+    const bob = player.moving ? Math.abs(step) * 2.5 : Math.sin(animTime * 2.5) * 1;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Sombra suave en el suelo
+    ctx.fillStyle = 'rgba(78, 58, 50, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 14, 15, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Piernas animadas
+    ctx.strokeStyle = '#5a4339';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-5, 4);
+    ctx.lineTo(-5 + step * 3, 13 + step * 2);
+    ctx.moveTo(5, 4);
+    ctx.lineTo(5 - step * 3, 13 - step * 2);
+    ctx.stroke();
+
+    // Cuerpo / vestido rosa empolvado
+    ctx.translate(0, -bob);
+    ctx.fillStyle = '#e8b4b8';
+    ctx.beginPath();
+    ctx.moveTo(-10, -10);
+    ctx.lineTo(10, -10);
+    ctx.lineTo(13, 6);
+    ctx.lineTo(-13, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#c98e94';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Brazos
+    ctx.strokeStyle = '#f5d7c4';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, -6);
+    ctx.lineTo(-15, 2 - step * 3);
+    ctx.moveTo(10, -6);
+    ctx.lineTo(15, 2 + step * 3);
+    ctx.stroke();
+
+    // Cabeza
+    ctx.fillStyle = '#f5d7c4';
+    ctx.beginPath();
+    ctx.arc(0, -21, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cabello castaño suave
+    ctx.fillStyle = '#5a4035';
+    ctx.beginPath();
+    ctx.arc(0, -24, 13.8, Math.PI, Math.PI * 2);
+    ctx.fill();
+    if (player.dir === 'up') {
+      ctx.beginPath();
+      ctx.arc(0, -20, 13.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Mechones laterales
+      ctx.beginPath();
+      ctx.ellipse(-11, -18, 4.5, 10, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(11, -18, 4.5, 10, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Ojos tiernos
+      const ex = player.dir === 'left' ? -3 : player.dir === 'right' ? 3 : 0;
+      ctx.fillStyle = '#4e3a32';
+      ctx.beginPath();
+      ctx.arc(-4.5 + ex, -19, 1.8, 0, Math.PI * 2);
+      ctx.arc(4.5 + ex, -19, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      // Mejillas rosadas
+      ctx.fillStyle = 'rgba(216, 155, 161, 0.55)';
+      ctx.beginPath();
+      ctx.arc(-7.5 + ex, -16, 2.2, 0, Math.PI * 2);
+      ctx.arc(7.5 + ex, -16, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Lazo dorado pequeño
+    ctx.fillStyle = '#f0d68a';
+    ctx.beginPath();
+    ctx.arc(8, -32, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // ===== INDICACIÓN FLOTANTE DE INTERACCIÓN =====
+  function drawInteractPrompt() {
+    if (mode !== 'playing') return;
+    const item = getNearestInteractable();
+    if (!item) return;
+
+    const text = `[E] ${item.label}`;
+    ctx.save();
+    ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const tw = ctx.measureText(text).width + 26;
+    const px = Math.min(Math.max(item.x, tw / 2 + 12), W - tw / 2 - 12);
+    const py = Math.max(46, item.y - 54 + Math.sin(animTime * 4) * 3);
+
+    ctx.fillStyle = 'rgba(253, 246, 236, 0.96)';
+    ctx.strokeStyle = item.highlight ? '#d4af37' : '#d89ba1';
+    ctx.lineWidth = 1.8;
+    roundRect(px - tw / 2, py - 15, tw, 30, 15);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#4e3a32';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, px, py);
+    ctx.restore();
+  }
+
+  // ===== PARTÍCULAS Y RENDER PRINCIPAL =====
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    if (currentScene === 'room') drawRoom();
+    else if (currentScene === 'garden') drawGarden();
+    else drawMemories();
+
+    // Protagonista siempre visible por encima del suelo y muebles bajos
+    drawPlayer();
+
+    // Partículas cálidas flotantes
+    for (const p of particles) {
+      const alpha = 0.25 + 0.35 * Math.sin(animTime * 2 + p.phase);
+      ctx.fillStyle = p.gold
+        ? `rgba(240, 214, 138, ${alpha})`
+        : `rgba(255, 250, 242, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawInteractPrompt();
+  }
+
+  // ===== LOOP =====
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ===== REINICIAR =====
+  function resetGame() {
+    collected.flower = false;
+    collected.photo = false;
+    collected.letter = false;
+    unlockedNotified = false;
+    enteredMemoriesOnce = false;
+    updateInventoryUI();
+    currentScene = 'room';
+    player.x = 480;
+    player.y = 370;
+    player.dir = 'down';
+    updateLocationLabel();
+    pauseScreen.classList.remove('active');
+    endingScreen.classList.remove('active');
+    noteScreen.classList.remove('active');
+    mode = 'playing';
+  }
+
+  // ===== EVENTOS DE TECLADO =====
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') { keys.up = true; e.preventDefault(); }
+    if (k === 's' || k === 'arrowdown') { keys.down = true; e.preventDefault(); }
+    if (k === 'a' || k === 'arrowleft') { keys.left = true; e.preventDefault(); }
+    if (k === 'd' || k === 'arrowright') { keys.right = true; e.preventDefault(); }
+
+    if (k === ' ' || k === 'e') {
+      if (mode === 'playing') {
+        e.preventDefault();
+        tryInteract();
+      } else if (mode === 'note') {
+        e.preventDefault();
+        closeNote();
+      }
+    }
+    if (k === 'escape') {
+      if (mode === 'note') closeNote();
+      else if (mode === 'custom') customScreen.classList.remove('active'), mode = 'paused';
+      else if (mode === 'playing') { mode = 'paused'; pauseScreen.classList.add('active'); }
+      else if (mode === 'paused') { mode = 'playing'; pauseScreen.classList.remove('active'); }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') keys.up = false;
+    if (k === 's' || k === 'arrowdown') keys.down = false;
+    if (k === 'a' || k === 'arrowleft') keys.left = false;
+    if (k === 'd' || k === 'arrowright') keys.right = false;
+  });
+
+  // Clic directo sobre el canvas para interactuar si está cerca
+  canvas.addEventListener('click', (e) => {
+    if (mode !== 'playing') return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = ((e.clientX - rect.left) / rect.width) * W;
+    const cy = ((e.clientY - rect.top) / rect.height) * H;
+    const list = getInteractables(currentScene);
+    for (const item of list) {
+      if (Math.hypot(cx - item.x, cy - item.y) < item.r + 18) {
+        item.action();
+        return;
+      }
+    }
+  });
+
+  // Controles táctiles
+  document.querySelectorAll('.dpad-btn').forEach((btn) => {
+    const dir = btn.dataset.dir;
+    const start = (e) => { e.preventDefault(); keys[dir] = true; btn.classList.add('pressed'); };
+    const end = (e) => { e.preventDefault(); keys[dir] = false; btn.classList.remove('pressed'); };
+    btn.addEventListener('touchstart', start, { passive: false });
+    btn.addEventListener('touchend', end, { passive: false });
+    btn.addEventListener('touchcancel', end, { passive: false });
+    btn.addEventListener('mousedown', start);
+    btn.addEventListener('mouseup', end);
+    btn.addEventListener('mouseleave', end);
+  });
+
+  document.getElementById('btn-touch-action').addEventListener('click', tryInteract);
+
+  // ===== BOTONES DE INTERFAZ =====
+  document.getElementById('btn-start').addEventListener('click', () => {
+    startScreen.classList.remove('active');
+    hud.classList.add('visible');
+    controlsBar.classList.add('visible');
+    touchControls.classList.add('visible');
+    if (window.innerWidth >= 900) touchControls.classList.add('auto-hide');
+    mode = 'playing';
+    musicEngine.start();
+    showToast('Explora la habitación para encontrar pequeños detalles ❀', 3600);
+  });
+
+  btnMusic.addEventListener('click', () => musicEngine.toggle());
+
+  document.getElementById('btn-pause').addEventListener('click', () => {
+    if (mode === 'playing') {
+      mode = 'paused';
+      pauseScreen.classList.add('active');
+    } else if (mode === 'paused') {
+      mode = 'playing';
+      pauseScreen.classList.remove('active');
+    }
+  });
+
+  document.getElementById('btn-resume').addEventListener('click', () => {
+    pauseScreen.classList.remove('active');
+    mode = 'playing';
+  });
+
+  document.getElementById('btn-restart-pause').addEventListener('click', resetGame);
+  document.getElementById('btn-close-note').addEventListener('click', closeNote);
+
+  document.getElementById('btn-replay').addEventListener('click', resetGame);
+  document.getElementById('btn-ending-close').addEventListener('click', () => {
+    endingScreen.classList.remove('active');
+    mode = 'playing';
+  });
+
+  // ===== PERSONALIZACIÓN =====
+  const inputName = document.getElementById('input-name');
+  const inputLetter = document.getElementById('input-letter');
+  const photoStatus = document.getElementById('photo-status');
+  const musicStatus = document.getElementById('music-status');
+
+  document.getElementById('btn-open-custom').addEventListener('click', () => {
+    pauseScreen.classList.remove('active');
+    inputName.value = config.name;
+    inputLetter.value = config.finalLetter;
+    customScreen.classList.add('active');
+    mode = 'custom';
+  });
+
+  document.getElementById('btn-cancel-custom').addEventListener('click', () => {
+    customScreen.classList.remove('active');
+    pauseScreen.classList.add('active');
+    mode = 'paused';
+  });
+
+  document.getElementById('btn-save-custom').addEventListener('click', () => {
+    const newName = inputName.value.trim() || 'Ana';
+    config.name = newName;
+    config.finalLetter = inputLetter.value.trim() || DEFAULT_LETTER;
+    document.getElementById('start-dedication').textContent = `Para ${config.name}, en sus 19 años`;
+    document.title = `Un lugar hecho de pequeños detalles — Para ${config.name}`;
+    customScreen.classList.remove('active');
+    mode = 'playing';
+    showToast('Cambios guardados con cariño ✦');
+  });
+
+  [0, 1, 2].forEach((idx) => {
+    document.getElementById(`input-photo-${idx}`).addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        config.photos[idx] = reader.result;
+        const count = config.photos.filter(Boolean).length;
+        photoStatus.textContent = `${count} fotografía(s) cargada(s)`;
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  document.getElementById('input-music').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    customAudio.src = url;
+    musicEngine.useCustom = true;
+    musicStatus.textContent = `Cargado: ${file.name}`;
+    if (musicEngine.enabled) {
+      musicEngine.stop();
+      musicEngine.start();
+    }
+  });
+
+  // Inicio del loop
+  updateInventoryUI();
+  updateLocationLabel();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
