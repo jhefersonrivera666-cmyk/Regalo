@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un pequeño mundo para ti</title>
+<style>body{margin:0;background:#fbf5ea}</style>
+</head>
+<body>
+
+<!-- ▼ COMPONENTE: copia desde aquí hasta ▲ dentro de tu index.html -->
+<section id="bn">
+<style>
+#bn{font-family:Georgia,"Noto Serif",serif;color:#5b3f45;text-align:center;padding:28px 16px 40px;background:radial-gradient(circle at 50% 25%,#f6e1df,#fbf5ea 65%);-webkit-tap-highlight-color:transparent}
+#bn h2{font-weight:400;font-style:italic;font-size:1.7rem;margin:0 0 4px}
+#bn .hint{margin:0 0 14px;color:#8d6a70;font-size:.95rem}
+#bn .globo{position:relative;display:block;width:min(88vw,360px);margin:auto;padding:0;border:0;background:none;cursor:pointer;border-radius:30px}
+#bn button:focus-visible{outline:2px solid #a9823f;outline-offset:4px}
+#bn svg{display:block;width:100%;overflow:visible}
+#bn canvas{position:absolute;left:5%;top:1.28%;width:90%;aspect-ratio:1;border-radius:50%;pointer-events:none}
+#bn .agita{animation:bnShake 2.6s cubic-bezier(.36,.07,.3,1)}
+@keyframes bnShake{10%{transform:rotate(-6deg)}22%{transform:rotate(5deg)}36%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}66%{transform:rotate(-1.5deg)}82%{transform:rotate(.6deg)}}
+#bn .brillo{opacity:0;transition:opacity 1s}
+#bn .magia .brillo{opacity:1}
+#bn .tw{animation:bnTw 2.4s ease-in-out infinite}
+@keyframes bnTw{50%{opacity:.35}}
+#bn .msg{max-width:25em;margin:18px auto 0;line-height:1.6;opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s}
+#bn .msg.on{opacity:1;transform:none}
+#bn .msg p{margin:0 0 8px;font-size:1.12rem}
+#bn .msg small{font-style:italic;color:#8d6a70}
+#bn .santa{max-width:360px;margin:12px auto 0}
+#bn .santa[hidden],#bn .btn[hidden]{display:none}
+#bn .santa{animation:bnUp .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bnUp{from{opacity:0;transform:translateY(90px) scale(.7)}}
+#bn .dice{position:relative;background:#fffdf8;border:1px solid #d9bd83;border-radius:20px;padding:14px;min-height:3em;display:flex;align-items:center;justify-content:center;font-size:1.1rem;line-height:1.4}
+#bn .dice:after{content:"";position:absolute;bottom:-8px;left:50%;width:14px;height:14px;background:#fffdf8;border:solid #d9bd83;border-width:0 1px 1px 0;transform:rotate(45deg)}
+#bn .santa svg{width:220px;margin:8px auto 0}
+#bn .cuerpo,#bn .brazo,#bn .ojo,#bn .boca,#bn .ceja,#bn .caja,#bn .tapa{transform-box:fill-box;transform-origin:center;transition:transform .5s}
+#bn .brazo{transform-origin:15% 90%;animation:bnWave 1.6s ease-in-out infinite}
+@keyframes bnWave{50%{transform:rotate(-18deg)}}
+#bn .ojo{animation:bnBlink 3.6s infinite}
+@keyframes bnBlink{94%{transform:scaleY(.1)}}
+#bn .guino .der{animation:none;transform:scaleY(.12)}
+#bn .guino .ceja{transform:translateY(-5px)}
+#bn .habla .boca{animation:bnTalk .28s ease-in-out infinite alternate}
+@keyframes bnTalk{to{transform:scaleY(.35)}}
+#bn .risa .cuerpo{animation:bnLaugh .35s ease-in-out 6 alternate}
+@keyframes bnLaugh{to{transform:translateY(-6px)}}
+#bn .regalo{opacity:0;transform:translate(45px,20px) scale(.3);transition:.8s cubic-bezier(.2,1.5,.4,1);cursor:pointer}
+#bn .saca .regalo{opacity:1;transform:none}
+#bn .abre .tapa{transform:translate(18px,-34px) rotate(25deg)}
+#bn .btn{font:inherit;color:#5b3f45;background:linear-gradient(#f5e6c4,#dcc18a);border:0;border-radius:30px;padding:12px 24px;margin-top:16px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#bn *{animation:none!important}}
+</style>
+
+<h2>Un pequeño mundo para ti</h2>
+<p class="hint">Toca la esfera y descubre su magia</p>
+
+<button class="globo" type="button" aria-label="Agitar la bola de nieve">
+<svg viewBox="0 0 300 390" aria-hidden="true">
+<defs>
+<clipPath id="bnC"><circle cx="150" cy="140" r="135"/></clipPath>
+<radialGradient id="bnSky" cx="50%" cy="35%"><stop stop-color="#756b9c"/><stop offset="1" stop-color="#29233f"/></radialGradient>
+<radialGradient id="bnGlass" cx="38%" cy="30%" r="70%"><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#e8f2ff" stop-opacity=".55"/></radialGradient>
+<radialGradient id="bnGlow"><stop stop-color="#ffe3a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="bnBase"><stop stop-color="#b99a63"/><stop offset=".35" stop-color="#fff8e8"/><stop offset="1" stop-color="#b08f58"/></linearGradient>
+<path id="bnStar" d="M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z" fill="#f4d58a"/>
+</defs>
+<ellipse cx="150" cy="370" rx="130" ry="14" fill="#5b3f45" opacity=".18"/>
+<g clip-path="url(#bnC)">
+<rect width="300" height="290" fill="url(#bnSky)"/>
+<use href="#bnStar" class="tw" x="80" y="65"/><use href="#bnStar" class="tw" x="225" y="80" style="animation-delay:.8s"/><use href="#bnStar" class="tw" x="195" y="40" style="animation-delay:1.5s"/>
+<path d="M0 215Q75 185 150 210T300 200V290H0Z" fill="#c9cce3"/>
+<!-- casitas -->
+<g><path d="M42 180h52v45H42z" fill="#d9a5a5"/><path d="M36 184 68 152l32 32z" fill="#fffaf2"/><path d="M50 192h12v12H50zm25 0h12v12H75z" fill="#ffd77e"/></g>
+<g><path d="M210 184h48v40h-48z" fill="#e9d6b4"/><path d="M204 188l30-30 30 30z" fill="#fffaf2"/><path d="M218 196h11v11h-11zm22 28v-22h11v22z" fill="#ffd77e"/></g>
+<!-- árbol -->
+<path d="M143 218h14v20h-14z" fill="#6d4c41"/>
+<path d="M150 78 120 130h15l-33 48h20l-30 45q58 14 116 0l-30-45h20l-33-48h15Z" fill="#3f6b5c"/>
+<path d="M126 128q22 14 45 2M113 172q37 22 72 2M104 212q45 18 92-2" fill="none" stroke="#e8cc8c" stroke-width="2.5"/>
+<g fill="#f2c4c4"><circle cx="141" cy="113" r="4"/><circle cx="166" cy="157" r="5"/><circle cx="130" cy="163" r="4"/><circle cx="150" cy="200" r="5"/><circle cx="180" cy="199" r="4"/><circle cx="118" cy="205" r="4"/></g>
+<use href="#bnStar" transform="translate(150 76) scale(2)"/>
+<path d="M0 240Q90 212 160 238T300 228V290H0Z" fill="#fffaf5"/>
+<g class="brillo"><circle cx="150" cy="150" r="120" fill="url(#bnGlow)"/><circle cx="68" cy="198" r="36" fill="url(#bnGlow)"/><circle cx="234" cy="201" r="36" fill="url(#bnGlow)"/></g>
+</g>
+<circle cx="150" cy="140" r="135" fill="url(#bnGlass)" stroke="#fff" stroke-width="2"/>
+<path d="M45 105Q65 42 130 25" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".45"/>
+<path d="M262 185q-12 30-35 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/>
+<!-- base -->
+<path d="M62 251Q150 292 238 251L262 345Q150 385 38 345Z" fill="url(#bnBase)"/>
+<path d="M55 280q95 34 190 0M43 330q107 38 214 0" fill="none" stroke="#a9823f" stroke-width="2"/>
+<g transform="translate(150 320)"><path d="M-48 4Q-22-10 0 2Q22-10 48 4" fill="none" stroke="#8a9a78" stroke-width="2"/><g fill="#d9a5a5"><circle cy="-7" r="6"/><circle cx="7" cy="-1" r="6"/><circle cx="4" cy="7" r="6"/><circle cx="-4" cy="7" r="6"/><circle cx="-7" cy="-1" r="6"/></g><circle cy="1" r="4" fill="#f4d58a"/></g>
+</svg>
+<canvas></canvas>
+</button>
+
+<div class="msg" aria-live="polite">
+<p>«Si pudiera regalarte un pequeño mundo esta Navidad, sería uno donde nunca te faltaran motivos para sonreír».</p>
+<small>Un pequeño universo de magia, cariño y buenos deseos para ti, Anita.</small>
+</div>
+
+<div class="santa" hidden>
+<div class="dice" aria-live="polite"></div>
+<svg viewBox="0 0 220 230" role="img" aria-label="Santa Claus">
+<g class="cuerpo">
+<path class="brazo" d="M150 160q30-10 38-55l20 8q-6 60-48 76Z" fill="#b8434f"/>
+<circle cx="199" cy="103" r="12" fill="#5b3f45"/>
+<path d="M50 228q-4-95 60-95t60 95Z" fill="#b8434f"/>
+<path d="M52 196h116v16H52z" fill="#46303a"/><path d="M98 193h24v22H98z" fill="none" stroke="#e8cc8c" stroke-width="4"/>
+<circle cx="110" cy="90" r="42" fill="#f4c7ae"/>
+<path d="M66 95q-8 75 44 82 52-7 44-82-20 25-44 17-24 8-44-17Z" fill="#fffdf8"/>
+<ellipse class="boca" cx="110" cy="128" rx="12" ry="8" fill="#7a3340"/>
+<path d="M110 112q-18-10-32 8 18 10 32 0 14 10 32 0-14-18-32-8Z" fill="#fff" stroke="#e9dfd6"/>
+<g fill="#46303a"><ellipse class="ojo" cx="94" cy="88" rx="4" ry="6"/><ellipse class="ojo der" cx="126" cy="88" rx="4" ry="6"/></g>
+<path d="M84 77q10-8 20 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path class="ceja" d="M116 77q10-8 20 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="110" cy="103" r="10" fill="#e79c93"/>
+<path d="M68 65Q85 5 140 18q35 12 38 58l-24-30v19Z" fill="#b8434f"/>
+<rect x="63" y="54" width="94" height="17" rx="8" fill="#fffdf8"/><circle cx="178" cy="79" r="11" fill="#fffdf8"/>
+</g>
+<g class="regalo"><g class="caja"><path d="M25 175h60v45H25z" fill="#e9c4c4"/><path d="M50 175h10v45H50z" fill="#c9a86a"/></g><g class="tapa"><path d="M21 163h68v14H21z" fill="#f2d6d6"/><path d="M55 163q-24-24-20-3zm0 0q24-24 20-3z" fill="#c9a86a"/></g></g>
+</svg>
+</div>
+
+<button class="btn" type="button" hidden>Repetir la sorpresa</button>
+
+<script>
+(()=>{
+const R=document.getElementById('bn'),$=s=>R.querySelector(s),
+globo=$('.globo'),msg=$('.msg'),santa=$('.santa'),dice=$('.dice'),btn=$('.btn'),regalo=$('.regalo'),
+cv=$('canvas'),x=cv.getContext('2d');
+/* Pon aquí tu audio local, p. ej. 'jojojo.mp3' (misma carpeta). Vacío = voz del teléfono */
+const AUDIO='';
+let t=[],boost=0,flakes=[],visible=true,raf=0,last=0,ac,clip,busy=false;
+
+const flake=(y,extra)=>({x:Math.random()*300,y:y??Math.random()*300,r:.7+Math.random()*2.1,v:12+Math.random()*22,p:Math.random()*6,extra,vx:0,vy:0});
+for(let i=0;i<70;i++)flakes.push(flake());
+cv.width=cv.height=300*Math.min(devicePixelRatio||1,2);
+x.scale(cv.width/300,cv.width/300);
+function draw(now){
+  const dt=Math.min((now-last)/1000,.05)||0;last=now;
+  x.clearRect(0,0,300,300);
+  boost=Math.max(0,boost-dt/5);
+  flakes=flakes.filter(f=>!f.extra||boost>0||f.y<290);
+  for(const f of flakes){
+    f.x+=(Math.sin(now/900+f.p)*7+f.vx*boost)*dt;
+    f.y+=(f.v+f.vy*boost)*dt;
+    f.vy+=(25-f.vy)*dt;
+    if(f.y>300){if(f.extra&&boost<.4)continue;f.y=-4;f.x=Math.random()*300}
+    f.x=(f.x+300)%300;
+    x.fillStyle=`rgba(255,255,255,${.35+f.r/4})`;
+    x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();
+  }
+  if(boost>.3){x.fillStyle='#ffe6a8';
+    for(let i=0;i<9;i++){const a=Math.abs(Math.sin(now/220+i*2)),s=a*5,px=40+(i*83)%220,py=45+(i*57)%190;
+      x.beginPath();x.moveTo(px,py-s);x.quadraticCurveTo(px,py,px+s,py);x.quadraticCurveTo(px,py,px,py+s);x.quadraticCurveTo(px,py,px-s,py);x.quadraticCurveTo(px,py,px,py-s);x.fill()}}
+  raf=visible&&!document.hidden?requestAnimationFrame(draw):0;
+}
+const run=()=>{if(!raf&&visible&&!document.hidden){last=performance.now();raf=requestAnimationFrame(draw)}};
+if(window.IntersectionObserver)new IntersectionObserver(e=>{visible=e[0].isIntersecting;run()}).observe(globo);
+document.addEventListener('visibilitychange',run);run();
+
+function bells(){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac=ac||new A();ac.resume();
+  [1319,1568,2093,1568,2637].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+i*.14;
+    o.frequency.value=f;g.gain.setValueAtTime(.08,s);g.gain.exponentialRampToValueAtTime(.001,s+.6);
+    o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.6)});
+}
+function voz(){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance('¡Jo! ¡Jo! ¡Jooo!');u.lang='es-ES';u.pitch=.5;u.rate=.8;
+  speechSynthesis.speak(u);
+}
+function jojo(){
+  if(!AUDIO)return voz();
+  clip=clip||new Audio(AUDIO);clip.currentTime=0;clip.play().catch(voz);
+}
+
+const later=(ms,fn)=>t.push(setTimeout(fn,ms));
+function say(text,clases){
+  dice.textContent=text;santa.className='santa';void santa.offsetWidth;
+  santa.className='santa '+clases;
+  later(1600,()=>santa.classList.remove('habla','risa'));
+}
+function abrir(){
+  if(!santa.classList.contains('saca')||santa.classList.contains('abre'))return;
+  bells();
+  say('¡Feliz Navidad, Anita! Con muchísimo cariño, Jheferson.','saca abre guino habla');
+  btn.hidden=false;busy=false;
+}
+function start(){
+  if(busy)return;busy=true;
+  t.forEach(clearTimeout);t=[];
+  santa.hidden=true;btn.hidden=true;msg.classList.remove('on');
+  globo.classList.remove('agita','magia');void globo.offsetWidth;
+  globo.classList.add('agita','magia');
+  flakes=flakes.filter(f=>!f.extra);
+  for(let i=0;i<110;i++)flakes.push(flake(null,true));
+  flakes.forEach(f=>{f.vx=(Math.random()-.5)*160;f.vy=-Math.random()*150});
+  boost=1;bells();run();
+  if(navigator.vibrate)navigator.vibrate([40,60,40]);
+  later(2700,()=>msg.classList.add('on'));
+  later(5200,()=>{santa.hidden=false;say('¡JO, JO, JOOOO!','habla risa');jojo();santa.scrollIntoView({behavior:'smooth',block:'nearest'})});
+  later(8200,()=>say('¡Pero qué tenemos aquí! ¡Una Anita!','habla guino'));
+  later(11400,()=>say('¡He venido a entregarte una sorpresa muy especial!','habla'));
+  later(14600,()=>say('¡Este regalo viene directamente de Jheferson!','saca habla'));
+  later(18600,abrir);
+  later(20000,()=>globo.classList.remove('magia'));
+}
+globo.addEventListener('click',start);
+regalo.addEventListener('click',abrir);
+btn.addEventListener('click',start);
+})();
+</script>
+</section>
+<!-- ▲ FIN DEL COMPONENTE -->
+</body>
+</html>
