@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ANITA OS 19.0</title>
+<style>
+:root{--surf:rgba(255,255,255,.82);--txt:#2a2140;--acc:#d6409f;--acc2:#7c5cff;--line:rgba(60,40,100,.16);--inp:rgba(255,255,255,.9);--bar:rgba(255,255,255,.7)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);-webkit-tap-highlight-color:transparent;background-size:cover;background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--inp);border-radius:10px;padding:9px 13px;min-height:40px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn:active{transform:scale(.97)}
+.btn.on,.btn.op{background:var(--acc);color:#fff;border-color:transparent}
+.in{width:100%;border:1px solid var(--line);background:var(--inp);border-radius:10px;padding:9px 11px;min-height:40px}
+textarea.in{resize:none;flex:1;min-height:120px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row .in{flex:1;min-width:120px}.sp{flex:1}
+small{opacity:.75}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips .btn{white-space:nowrap}
+.cvs{width:100%;height:auto;background:#fff;border-radius:10px;border:1px solid var(--line);touch-action:none}.sq{max-width:300px;align-self:center}
+/* escritorio */
+#desk{position:fixed;inset:0 0 calc(56px + env(safe-area-inset-bottom)) 0;overflow:auto;padding:16px}
+#icons{display:grid;grid-template-rows:repeat(auto-fill,98px);grid-auto-flow:column;grid-auto-columns:92px;height:100%;width:max-content}
+.ic{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:12px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer;font-size:13px}
+.ic span{font-size:34px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}.ic:hover{background:rgba(255,255,255,.2)}
+#wid{position:absolute;right:16px;top:16px;width:260px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surf);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:16px;padding:14px}
+.big{font-size:40px;font-weight:700;letter-spacing:-1px;color:var(--acc)}
+/* ventanas */
+.win{position:fixed;display:flex;flex-direction:column;background:var(--surf);color:var(--txt);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);backdrop-filter:blur(18px);overflow:hidden}
+.win.active{box-shadow:0 24px 70px rgba(0,0,0,.4),0 0 0 2px var(--acc)}
+.win.min{display:none!important}
+.win.max{inset:0 0 calc(56px + env(safe-area-inset-bottom)) 0!important;width:auto!important;height:auto!important;border-radius:0}
+.pop{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.tb{display:flex;align-items:center;gap:6px;padding:8px 10px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;cursor:grab;touch-action:none;user-select:none}
+.tb .ttl{flex:1;font-weight:600}
+.tb button{width:36px;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.24);color:#fff;font-size:15px;cursor:pointer}
+.tb button:hover{background:rgba(255,255,255,.42)}
+.wb{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+/* barra de tareas y paneles */
+#task{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:6px 10px env(safe-area-inset-bottom);display:flex;align-items:center;gap:8px;background:var(--bar);backdrop-filter:blur(20px);border-top:1px solid var(--line);z-index:9000}
+#run{flex:1;display:flex;gap:6px;overflow-x:auto}
+#task .btn{min-height:42px;white-space:nowrap}#task .btn.on{background:var(--acc2)}
+#bell{position:relative}#nbd{position:absolute;top:-4px;right:-4px;background:#e0224f;color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;display:none}
+.pn{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom));width:min(350px,calc(100vw - 20px));max-height:72vh;overflow:auto;background:var(--surf);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:14px;display:none;flex-direction:column;gap:10px;z-index:9500}
+.pn.open{display:flex;animation:pop .18s ease-out}#start{left:10px}#panel{right:10px}
+.apl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.apl .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:13px}.apl .btn span{font-size:26px}
+.nt{border:1px solid var(--line);border-radius:12px;padding:9px;background:var(--inp)}.nt.un{border-left:4px solid var(--acc)}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:340px;display:flex;flex-direction:column;gap:6px;z-index:99000;pointer-events:none}
+.toast{background:var(--surf);backdrop-filter:blur(16px);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;max-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .2s}
+/* arranque */
+#boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;color:#fff;background:linear-gradient(160deg,#1b1038,#6a2c91 55%,#d6409f);transition:opacity .6s}
+#boot.off{opacity:0;pointer-events:none}
+#boot h1{font-size:44px;letter-spacing:6px}#boot h2{font-size:64px;line-height:1;background:linear-gradient(90deg,#ffd6e8,#b8e6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#bar{width:min(260px,70vw);height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}#bar i{display:block;height:100%;width:0;background:#fff;transition:width 1.4s}
+#go{background:#fff;color:#6a2c91;border:0;border-radius:99px;padding:14px 34px;font-weight:700;font-size:17px;cursor:pointer;opacity:.4}
+#go:not(:disabled){opacity:1}
+#boot .lg{animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+/* apps */
+.disp{background:var(--inp);border-radius:12px;padding:10px 14px;text-align:right;border:1px solid var(--line)}.disp div{font-size:34px;font-weight:600;overflow:hidden}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys .btn{font-size:20px;min-height:52px}
+.hist{font-size:13px;opacity:.8;display:flex;flex-direction:column;gap:2px}
+.tk{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--inp)}.tk.d span{text-decoration:line-through;opacity:.55}.tk span{flex:1}
+.prog{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}.pad .btn{min-height:56px;font-size:20px}
+pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;flex:1;overflow:auto;background:rgba(0,0,0,.82);color:#9dffb4;border-radius:10px;padding:10px;min-height:160px}
+.sw{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);cursor:pointer}.sw.on{border-color:var(--acc);outline:3px solid var(--acc)}
+.cf{position:fixed;top:-40px;z-index:99500;pointer-events:none;animation:cfall linear forwards}@keyframes cfall{to{transform:translateY(110vh) rotate(360deg)}}
+.noanim *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:720px),(pointer:coarse) and (max-width:1100px){
+ .win{inset:0 0 calc(58px + env(safe-area-inset-bottom)) 0!important;width:auto!important;height:auto!important;border-radius:0}
+ .win:not(.active){display:none!important}.tb [data-a=max]{display:none}.tb{cursor:default}
+ #icons{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(4,1fr);grid-auto-columns:auto;width:auto;height:auto}
+ #wid{position:static;width:auto;margin-bottom:14px}.ic span{font-size:38px}
+ .toast{max-width:none}.pn{left:10px!important;right:10px!important;width:auto}
+}
+</style>
+</head>
+<body>
+<div id="boot">
+ <svg class="lg" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd6e8"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><rect x="6" y="6" width="84" height="84" rx="26" fill="url(#g)"/><path d="M30 68 48 26l18 42M37 54h22" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="24" r="5" fill="#fff"/></svg>
+ <h1>ANITA OS</h1><h2>19.0</h2>
+ <p style="letter-spacing:4px">THE BIRTHDAY EDITION</p>
+ <p>Una nueva versión está lista.</p>
+ <div id="bar"><i></i></div><small id="bt" style="color:#fff">Preparando tu sorpresa…</small>
+ <p>26 de diciembre de 2026 · Usuaria: Anita</p>
+ <button id="go" disabled>Iniciar</button>
+ <small style="color:#fff;opacity:.8">Creado por Jheferson para Anita, que cumple 19 años</small>
+</div>
+<main id="desk"><div id="wid"></div><div id="icons"></div></main>
+<div id="start" class="pn" aria-label="Menú de inicio"><input class="in" id="sq" placeholder="Buscar aplicaciones" aria-label="Buscar aplicaciones"><div class="apl" id="sl"></div><button class="btn" id="off">⏻ Apagar</button></div>
+<div id="panel" class="pn" aria-label="Centro de control"></div>
+<div id="toasts" aria-live="polite"></div>
+<nav id="task"><button class="btn" id="sb" aria-label="Menú de inicio">✦ Inicio</button><div id="run"></div><b id="clk"></b><button class="btn" id="bell" aria-label="Centro de control y notificaciones">🔔<span id="nbd"></span></button></nav>
+<script>
+'use strict';
+/* ===== NÚCLEO: utilidades y persistencia ===== */
+const $=(s,r=document)=>r.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mem={};
+const S={ok:(()=>{try{localStorage.setItem('aos_t','1');localStorage.removeItem('aos_t');return true}catch(e){return false}})(),
+ g(k,d){try{const v=(S.ok?localStorage.getItem('aos_'+k):mem[k]);return v?JSON.parse(v):d}catch(e){return d}},
+ s(k,v){try{const j=JSON.stringify(v);if(S.ok)localStorage.setItem('aos_'+k,j);else mem[k]=j;return true}catch(e){return false}}};
+const cfg=Object.assign({theme:0,bg:0,anim:true,dark:false,widgets:true,ach:[],seen:[]},S.g('cfg',{}));
+let notes=S.g('notes',[]),tasks=S.g('tasks',[]);
+const save=()=>{S.s('cfg',cfg);S.s('notes',notes);S.s('tasks',tasks)};
+/* ===== TEMAS Y FONDOS ===== */
+const TH=[
+['Pastel Dream',{surf:'rgba(255,255,255,.82)',txt:'#2a2140',acc:'#d6409f',acc2:'#7c5cff',line:'rgba(60,40,100,.16)',inp:'rgba(255,255,255,.9)',bar:'rgba(255,255,255,.7)'}],
+['Lavender Night',{surf:'rgba(38,26,72,.9)',txt:'#efe9ff',acc:'#8f66ff',acc2:'#d6409f',line:'rgba(255,255,255,.14)',inp:'rgba(255,255,255,.08)',bar:'rgba(25,15,50,.82)'}],
+['Ocean Blue',{surf:'rgba(240,250,255,.86)',txt:'#0d2a47',acc:'#0a78d4',acc2:'#0f8f84',line:'rgba(10,60,110,.18)',inp:'rgba(255,255,255,.9)',bar:'rgba(230,246,255,.78)'}],
+['Cherry Pop',{surf:'rgba(255,246,246,.88)',txt:'#3d0f1c',acc:'#d11a47',acc2:'#e0701f',line:'rgba(120,20,40,.16)',inp:'rgba(255,255,255,.92)',bar:'rgba(255,235,238,.78)'}],
+['Midnight',{surf:'rgba(18,24,40,.92)',txt:'#e6ecff',acc:'#3b82f6',acc2:'#0f9f7e',line:'rgba(255,255,255,.12)',inp:'rgba(255,255,255,.07)',bar:'rgba(8,12,24,.86)'}],
+['Soft Minimal',{surf:'rgba(252,251,249,.95)',txt:'#262626',acc:'#4b5563',acc2:'#6b7280',line:'rgba(0,0,0,.12)',inp:'#fff',bar:'rgba(250,250,248,.88)'}],
+['Rainbow Studio',{surf:'rgba(255,255,255,.9)',txt:'#222',acc:'#e0307a',acc2:'#0e8fb0',line:'rgba(0,0,0,.14)',inp:'#fff',bar:'rgba(255,255,255,.78)'}]];
+const BG=['linear-gradient(135deg,#ffd6e8,#cdb4ff 55%,#b8e6ff)','radial-gradient(circle at 20% 20%,#7c5cff,transparent 55%),linear-gradient(160deg,#1b1038,#4a2380)','linear-gradient(180deg,#9fd8ff,#2a6fdb)','linear-gradient(135deg,#ff5d8f,#ffb199)','linear-gradient(160deg,#0b1020,#1c2a4a)','linear-gradient(135deg,#f4f1f8,#dfe8f2)','conic-gradient(from 200deg at 50% 60%,#ff6b9d,#ffd166,#06d6a0,#4cc9f0,#9b5de5,#ff6b9d)','linear-gradient(180deg,#ffc6a8 0%,#ffe9c7 45%,#7ac1a0 45%,#3d8a78 100%)'];
+function applyTheme(){
+ let v=Object.assign({},TH[cfg.theme][1]);
+ if(cfg.dark){const d=TH[4][1];['surf','txt','line','inp','bar'].forEach(k=>v[k]=d[k])}
+ for(const k in v)document.documentElement.style.setProperty('--'+k,v[k]);
+ document.body.style.background=BG[cfg.bg];document.body.style.backgroundSize='cover';
+ document.body.classList.toggle('noanim',!cfg.anim);
+ const w=$('#wid');if(w)w.style.display=cfg.widgets?'':'none';
+}
+function setTheme(i){cfg.theme=i;cfg.bg=Math.min(i,BG.length-1);save();applyTheme();ach('theme');renderPanel()}
+/* ===== LOGROS Y NOTIFICACIONES ===== */
+const ACH={start:['Primer inicio','Iniciaste ANITA OS'],app1:['Primera aplicación','Abriste tu primera app'],note:['Primera nota','Creaste una nota'],task:['Primera tarea','Creaste una tarea'],draw:['Primer dibujo','Dibujaste en Paint'],theme:['Primer tema','Cambiaste el tema'],snake:['Primer juego','Llegaste a 5 puntos en Snake'],explorer:['Exploradora del sistema','Abriste 6 apps distintas'],secret:['Descubridora','Encontraste un secreto']};
+const notifs=[];
+function ach(id){if(cfg.ach.includes(id))return;cfg.ach.push(id);save();notify('🏆 Logro desbloqueado',ACH[id][0],'ach')}
+function toast(t,m){const d=el('div','toast','<b>'+esc(t)+'</b><br><small>'+esc(m)+'</small>');$('#toasts').append(d);setTimeout(()=>d.remove(),3000)}
+function notify(t,m,app){notifs.unshift({id:Math.random(),t,m,app,read:false});toast(t,m);badge();renderPanel()}
+function badge(){const n=notifs.filter(x=>!x.read).length,b=$('#nbd');b.textContent=n;b.style.display=n?'block':'none'}
+/* ===== GESTOR DE VENTANAS ===== */
+const wins={},mobile=()=>matchMedia('(max-width:720px),(pointer:coarse) and (max-width:1100px)').matches;let zi=10;
+function openApp(id){
+ const a=APPS[id];if(!a)return;closePanels();
+ if(wins[id]){focusWin(id);return}
+ const w=el('div','win'+(cfg.anim?' pop':''));w.setAttribute('role','dialog');w.setAttribute('aria-label',a.n);
+ w.innerHTML='<div class="tb"><span class="ttl">'+a.ic+' '+a.n+'</span><button data-a="min" aria-label="Minimizar">–</button><button data-a="max" aria-label="Maximizar">□</button><button data-a="cls" aria-label="Cerrar">✕</button></div><div class="wb"></div>';
+ const n=Object.keys(wins).length,W=Math.min(560,innerWidth-20),H=Math.min(480,innerHeight-110);
+ Object.assign(w.style,{left:Math.max(8,Math.min(40+n*28,innerWidth-W-8))+'px',top:(24+n*28)+'px',width:W+'px',height:H+'px'});
+ document.body.append(w);wins[id]={w,cl:null};
+ wins[id].cl=a.init($('.wb',w),w)||null;
+ w.addEventListener('pointerdown',()=>focusWin(id,true));
+ w.querySelector('.tb').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.a;if(k=='cls')closeWin(id);if(k=='min')minWin(id);if(k=='max')w.classList.toggle('max')});
+ dragify(w);
+ if(!cfg.seen.includes(id)){cfg.seen.push(id);save();if(cfg.seen.length>=6)ach('explorer')}
+ ach('app1');focusWin(id);
+}
+function focusWin(id,keep){const o=wins[id];if(!o)return;o.w.classList.remove('min');for(const k in wins)wins[k].w.classList.toggle('active',k==id);o.w.style.zIndex=++zi;renderTask()}
+function minWin(id){const o=wins[id];o.w.classList.add('min');o.w.classList.remove('active');renderTask()}
+function closeWin(id){const o=wins[id];if(!o)return;try{o.cl&&o.cl()}catch(e){}o.w.remove();delete wins[id];renderTask()}
+function dragify(w){const tb=$('.tb',w);let sx,sy,ox,oy,on=false;
+ tb.addEventListener('pointerdown',e=>{if(mobile()||w.classList.contains('max')||e.target.closest('button'))return;on=true;sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;tb.setPointerCapture(e.pointerId)});
+ tb.addEventListener('pointermove',e=>{if(!on)return;w.style.left=Math.max(0,Math.min(innerWidth-120,ox+e.clientX-sx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-110,oy+e.clientY-sy))+'px'});
+ tb.addEventListener('pointerup',()=>on=false)}
+function renderTask(){const r=$('#run');r.innerHTML='';for(const id in wins){const b=el('button','btn'+(wins[id].w.classList.contains('active')?' on':''),APPS[id].ic+(mobile()?'':' '+APPS[id].n));b.setAttribute('aria-label',APPS[id].n);b.onclick=()=>{const w=wins[id].w;if(w.classList.contains('active'))minWin(id);else focusWin(id)};r.append(b)}}
+/* ===== PANELES: inicio, centro de control, notificaciones ===== */
+function closePanels(){$('#start').classList.remove('open');$('#panel').classList.remove('open')}
+function renderStart(q=''){$('#sl').innerHTML='';Object.entries(APPS).filter(([k,a])=>!(cfg.hidden||[]).includes(k)&&a.n.toLowerCase().includes(q.toLowerCase())).forEach(([k,a])=>{const b=el('button','btn','<span>'+a.ic+'</span>'+a.n);b.onclick=()=>openApp(k);$('#sl').append(b)});if(!$('#sl').children.length)$('#sl').innerHTML='<small>Sin resultados. Prueba con otro nombre.</small>'}
+function renderPanel(){const p=$('#panel');
+ p.innerHTML='<b>Centro de control</b><div class="row"><select class="in" id="pt" aria-label="Tema">'+TH.map((t,i)=>'<option value="'+i+'"'+(i==cfg.theme?' selected':'')+'>'+t[0]+'</option>').join('')+'</select><select class="in" id="pb" aria-label="Fondo">'+BG.map((t,i)=>'<option value="'+i+'"'+(i==cfg.bg?' selected':'')+'>Fondo '+(i+1)+'</option>').join('')+'</select></div><div class="row"><button class="btn'+(cfg.anim?' on':'')+'" id="pa">Animaciones</button><button class="btn'+(cfg.dark?' on':'')+'" id="pd">Modo oscuro</button><button class="btn" id="ps">Ajustes</button></div><div class="row"><b>Notificaciones</b><span class="sp"></span><button class="btn" id="pc">Limpiar todo</button></div><div id="nl" style="display:flex;flex-direction:column;gap:8px"></div>';
+ $('#pt',p).onchange=e=>setTheme(+e.target.value);$('#pb',p).onchange=e=>{cfg.bg=+e.target.value;save();applyTheme()};
+ $('#pa',p).onclick=()=>{cfg.anim=!cfg.anim;save();applyTheme();renderPanel()};$('#pd',p).onclick=()=>{cfg.dark=!cfg.dark;save();applyTheme();renderPanel()};
+ $('#ps',p).onclick=()=>openApp('set');$('#pc',p).onclick=()=>{notifs.length=0;badge();renderPanel()};
+ const nl=$('#nl',p);if(!notifs.length)nl.innerHTML='<small>No tienes notificaciones. Todo en calma.</small>';
+ notifs.forEach(n=>{const d=el('div','nt'+(n.read?'':' un'),'<b>'+esc(n.t)+'</b><br><small>'+esc(n.m)+'</small><div class="row" style="margin-top:6px"></div>');const r=$('.row',d);
+  if(n.app&&APPS[n.app]){const o=el('button','btn','Abrir');o.onclick=()=>{n.read=true;badge();openApp(n.app)};r.append(o)}
+  const m=el('button','btn',n.read?'Leída':'Marcar leída');m.onclick=()=>{n.read=true;badge();renderPanel()};const x=el('button','btn','Eliminar');x.onclick=()=>{notifs.splice(notifs.indexOf(n),1);badge();renderPanel()};r.append(m,x);nl.append(d)})}
+$('#sb').onclick=()=>{const o=$('#start').classList.contains('open');closePanels();if(!o){$('#start').classList.add('open');$('#sq').value='';renderStart();if(!mobile())$('#sq').focus()}};
+$('#bell').onclick=()=>{const o=$('#panel').classList.contains('open');closePanels();if(!o){notifs.forEach(n=>n.read=true);badge();renderPanel();$('#panel').classList.add('open')}};
+$('#sq').oninput=e=>renderStart(e.target.value);
+$('#sq').onkeydown=e=>{if(e.key=='Enter'){const b=$('#sl .btn');if(b)b.click()}};
+$('#off').onclick=()=>{closePanels();Object.keys(wins).forEach(closeWin);bootScreen()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closePanels()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pn,#task'))closePanels()});
+/* ===== ESCRITORIO Y WIDGETS ===== */
+const FR=['Hoy es un buen día para crear algo nuevo.','Los pequeños detalles hacen los mejores recuerdos.','Dibuja lo que imaginas.','Cada día es una página en blanco.','Curiosidad: la mejor herramienta del sistema.','19 años y todo por descubrir.'];
+function buildDesk(){
+ $('#icons').innerHTML='';Object.entries(APPS).filter(([k])=>!(cfg.hidden||[]).includes(k)).forEach(([k,a])=>{const b=el('button','ic','<span>'+a.ic+'</span>'+a.n);b.onclick=()=>openApp(k);$('#icons').append(b)});
+ $('#wid').innerHTML='<div class="card"><div class="big" id="wc">--:--</div><div id="wd"></div><small id="wn"></small></div><div class="card" style="text-align:center"><div class="big" style="font-size:32px" id="wj">💖</div><small>días juntos</small></div><div class="card"><small>Frase del día</small><div>'+FR[Math.floor(Date.now()/864e5)%FR.length]+'</div></div>';tick()}
+function tick(){const d=new Date(),h=d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});$('#clk').textContent=h;const c=$('#wc');if(c){c.textContent=h;$('#wd').textContent=d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
+ const left=Math.ceil((new Date(2026,11,26)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);$('#wn').textContent=left>0?'Faltan '+left+' días para el 26 de diciembre':left==0?'🎂 ¡Hoy es el cumpleaños de Anita!':'Feliz cumpleaños, Anita 💖';const j=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,9,13))/864e5),wj=$('#wj');if(wj)wj.textContent='💖 '+Math.max(0,j)}}
+setInterval(tick,1000);
+/* ===== APLICACIONES ===== */
+const rnd=n=>Math.floor(Math.random()*n);
+const APPS={
+notes:{n:'Notas',ic:'📝',init(b){
+ let cur=null,q='';
+ b.innerHTML='<div class="row"><input class="in" id="q" placeholder="Buscar notas" aria-label="Buscar notas"><button class="btn on" id="nn">+ Nueva</button></div><div class="chips" id="nl"></div><input class="in" id="nt" placeholder="Título" aria-label="Título"><textarea class="in" id="nb" placeholder="Escribe aquí. Se guarda solo." aria-label="Contenido"></textarea><div class="row"><small id="nd"></small><span class="sp"></span><button class="btn" id="nf">☆ Favorita</button><button class="btn" id="nx">Eliminar</button></div>';
+ const g=i=>$('#'+i,b);
+ function list(){const l=g('nl');l.innerHTML='';const f=notes.filter(n=>(n.t+n.b).toLowerCase().includes(q)).sort((a,c)=>c.f-a.f||c.u-a.u);if(!f.length)l.innerHTML='<small>'+(notes.length?'Ninguna nota coincide con la búsqueda.':'Aún no hay notas. Toca “+ Nueva” para empezar.')+'</small>';f.forEach(n=>{const x=el('button','btn'+(n===cur?' on':''),(n.f?'★ ':'')+esc(n.t||'Sin título'));x.onclick=()=>{cur=n;load()};l.append(x)})}
+ function load(){const on=!!cur;['nt','nb','nf','nx'].forEach(i=>g(i).disabled=!on);g('nt').value=on?cur.t:'';g('nb').value=on?cur.b:'';g('nf').textContent=on&&cur.f?'★ Favorita':'☆ Favorita';g('nd').textContent=on?'Modificada: '+new Date(cur.u).toLocaleString('es'):'';list()}
+ const upd=()=>{cur.t=g('nt').value;cur.b=g('nb').value;cur.u=Date.now();g('nd').textContent='Modificada: '+new Date(cur.u).toLocaleString('es');save();list()};
+ g('nt').oninput=upd;g('nb').oninput=upd;g('q').oninput=e=>{q=e.target.value.toLowerCase();list()};
+ g('nn').onclick=()=>{cur={id:Date.now(),t:'Nota nueva',b:'',f:0,u:Date.now()};notes.push(cur);save();ach('note');load();g('nt').select()};
+ g('nf').onclick=()=>{cur.f=cur.f?0:1;save();load()};
+ g('nx').onclick=()=>{if(confirm('¿Mover esta nota a la papelera? Podrás recuperarla.')){const bn=S.g('binNotes',[]);bn.push(Object.assign({},cur,{del:Date.now()}));S.s('binNotes',bn);notes=notes.filter(n=>n!==cur);cur=notes[0]||null;save();load()}};
+ cur=notes.find(n=>n.id==window.PEND_NOTE)||notes[0]||null;window.PEND_NOTE=null;load()}},
+tasks:{n:'Tareas',ic:'✅',init(b){
+ let fl='all';
+ b.innerHTML='<div class="row"><input class="in" id="tt" placeholder="Nueva tarea" aria-label="Nueva tarea"><select class="in" id="tp" style="max-width:120px" aria-label="Prioridad"><option value="2">Alta</option><option value="1" selected>Media</option><option value="0">Baja</option></select><button class="btn on" id="ta">Añadir</button></div><div class="row"><button class="btn" data-f="all">Todas</button><button class="btn" data-f="p">Pendientes</button><button class="btn" data-f="d">Hechas</button></div><div class="prog"><i id="pg"></i></div><small id="pt"></small><div id="tl" style="display:flex;flex-direction:column;gap:6px"></div>';
+ const g=i=>$('#'+i,b),PN=['Baja','Media','Alta'];
+ function R(){const d=tasks.filter(t=>t.d).length;g('pg').style.width=(tasks.length?d/tasks.length*100:0)+'%';g('pt').textContent=d+' de '+tasks.length+' completadas';const l=g('tl');l.innerHTML='';
+  const f=tasks.filter(t=>fl=='all'||(fl=='d')==t.d).sort((a,c)=>a.d-c.d||c.p-a.p);if(!f.length)l.innerHTML='<small>No hay tareas en esta vista. Añade una arriba.</small>';
+  f.forEach(t=>{const r=el('div','tk'+(t.d?' d':''),'<input type="checkbox" aria-label="Completar"'+(t.d?' checked':'')+'><span>'+esc(t.t)+'</span><small>'+PN[t.p]+'</small><button class="btn" aria-label="Eliminar">🗑</button>');$('input',r).onchange=e=>{t.d=e.target.checked;save();R()};$('button',r).onclick=()=>{tasks=tasks.filter(x=>x!==t);save();R()};l.append(r)})}
+ g('ta').onclick=()=>{const v=g('tt').value.trim();if(!v){g('tt').focus();return}tasks.push({t:v,p:+g('tp').value,d:false});g('tt').value='';save();ach('task');R()};
+ g('tt').onkeydown=e=>{if(e.key=='Enter')g('ta').click()};
+ b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{fl=x.dataset.f;R()});R()}},
+calc:{n:'Calculadora',ic:'🧮',init(b){
+ let cur='0',prev=null,op=null,fresh=false;const hist=[];
+ const ks=['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='];
+ b.innerHTML='<div class="disp"><small id="ex">&nbsp;</small><div id="ds">0</div></div><div class="keys">'+ks.map(k=>'<button class="btn'+('÷×−+='.includes(k)?' op':'')+'" data-k="'+k+'">'+k+'</button>').join('')+'</div><div class="hist" id="hs"></div>';
+ const f=x=>String(parseFloat(x.toPrecision(12))),cc=(a,c,o)=>o=='+'?a+c:o=='−'?a-c:o=='×'?a*c:c==0?NaN:a/c;
+ function show(){$('#ds',b).textContent=cur;$('#ex',b).innerHTML=prev!==null&&op?f(prev)+' '+op:'&nbsp;';$('#hs',b).innerHTML=hist.map(h=>'<div>'+h+'</div>').join('')}
+ function press(k){
+  if(cur=='Error'&&!/\d/.test(k)&&k!='C')cur='0';
+  if(/\d/.test(k)){cur=(fresh||cur==='0'||cur=='Error')?k:cur+k;fresh=false}
+  else if(k=='.'){if(fresh){cur='0.';fresh=false}else if(!cur.includes('.'))cur+='.'}
+  else if(k=='C'){cur='0';prev=null;op=null;fresh=false}
+  else if(k=='⌫'){cur=cur.length>1?cur.slice(0,-1):'0'}
+  else if(k=='±'){cur=cur==='0'?cur:cur[0]=='-'?cur.slice(1):'-'+cur}
+  else if(k=='%'){cur=f(parseFloat(cur)/100);fresh=true}
+  else{const v=parseFloat(cur);
+   if(op&&prev!==null&&!fresh){const r=cc(prev,v,op);if(isNaN(r)){cur='Error';prev=null;op=null;fresh=true;show();return}hist.unshift(f(prev)+' '+op+' '+f(v)+' = '+f(r));hist.length=Math.min(hist.length,6);prev=r;cur=f(r)}else prev=v;
+   op=k=='='?null:k;fresh=true;if(k=='=')prev=null}
+  show()}
+ b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>press(x.dataset.k));show()}},
+paint:{n:'Paint',ic:'🎨',init(b){
+ b.innerHTML='<div class="row"><input type="color" id="pc" value="#d6409f" aria-label="Color" style="width:46px;height:40px"><input type="range" id="ps" min="1" max="40" value="6" aria-label="Tamaño del pincel"><button class="btn" id="pe">Goma</button><button class="btn" id="pu">↶ Deshacer</button><button class="btn" id="pr">↷ Rehacer</button></div><div class="row"><button class="btn" id="pl">Limpiar</button><button class="btn on" id="pd">Descargar PNG</button></div><canvas id="cv" class="cvs" width="640" height="420" aria-label="Lienzo"></canvas>';
+ const cv=$('#cv',b),c=cv.getContext('2d'),g=i=>$('#'+i,b);let er=false,dr=false,un=[],re=[];
+ c.fillStyle='#fff';c.fillRect(0,0,640,420);c.lineCap='round';c.lineJoin='round';
+ const sv=S.g('paint',null);if(sv){const im=new Image();im.onload=()=>c.drawImage(im,0,0);im.src=sv}
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*420/r.height]};
+ const snap=()=>{un.push(c.getImageData(0,0,640,420));if(un.length>15)un.shift();re=[]};
+ cv.onpointerdown=e=>{snap();dr=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);c.strokeStyle=er?'#fff':g('pc').value;c.lineWidth=+g('ps').value;c.beginPath();c.moveTo(x,y);c.lineTo(x+.01,y);c.stroke()};
+ cv.onpointermove=e=>{if(!dr)return;const[x,y]=pos(e);c.lineTo(x,y);c.stroke()};
+ cv.onpointerup=()=>{if(!dr)return;dr=false;S.s('paint',cv.toDataURL());ach('draw')};
+ g('pe').onclick=()=>{er=!er;g('pe').classList.toggle('on',er)};
+ g('pu').onclick=()=>{if(!un.length)return;re.push(c.getImageData(0,0,640,420));c.putImageData(un.pop(),0,0);S.s('paint',cv.toDataURL())};
+ g('pr').onclick=()=>{if(!re.length)return;un.push(c.getImageData(0,0,640,420));c.putImageData(re.pop(),0,0);S.s('paint',cv.toDataURL())};
+ g('pl').onclick=()=>{if(confirm('¿Limpiar el lienzo?')){snap();c.fillStyle='#fff';c.fillRect(0,0,640,420);S.s('paint',cv.toDataURL())}};
+ g('pd').onclick=()=>{const a=el('a');a.href=cv.toDataURL('image/png');a.download='dibujo_anita.png';a.click()}}},
+snake:{n:'Snake',ic:'🐍',init(b,w){
+ let best=S.g('snake',0),sn,dir,nd,food,score,alive;
+ b.innerHTML='<div class="row"><b>Puntos: <span id="sc">0</span></b><span class="sp"></span><small>Récord: <span id="bs">'+best+'</span></small><button class="btn" id="rs">Reiniciar</button></div><canvas id="cv" class="cvs sq" width="300" height="300" aria-label="Tablero de Snake"></canvas><div class="pad"><i></i><button class="btn" data-d="u" aria-label="Arriba">▲</button><i></i><button class="btn" data-d="l" aria-label="Izquierda">◀</button><button class="btn" data-d="d" aria-label="Abajo">▼</button><button class="btn" data-d="r" aria-label="Derecha">▶</button></div><small>Usa las flechas, el teclado o desliza sobre el tablero. Come los puntos rosas para crecer.</small>';
+ const cv=$('#cv',b),c=cv.getContext('2d'),D={u:{x:0,y:-1},d:{x:0,y:1},l:{x:-1,y:0},r:{x:1,y:0}};
+ const turn=d=>{if(D[d].x!==-dir.x||D[d].y!==-dir.y)nd=D[d]};
+ function place(){do{food={x:rnd(15),y:rnd(15)}}while(sn.some(s=>s.x==food.x&&s.y==food.y))}
+ function draw(){const s=getComputedStyle(document.documentElement);c.fillStyle='#1b1038';c.fillRect(0,0,300,300);c.fillStyle='#ff5da8';c.beginPath();c.arc(food.x*20+10,food.y*20+10,7,0,7);c.fill();sn.forEach((p,i)=>{c.fillStyle=i?'#9be7a8':'#d6ffe0';c.fillRect(p.x*20+1,p.y*20+1,18,18)});if(!alive){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,110,300,80);c.fillStyle='#fff';c.font='bold 22px system-ui';c.textAlign='center';c.fillText('Fin · '+score+' puntos',150,145);c.font='14px system-ui';c.fillText('Toca Reiniciar para jugar otra vez',150,170)}}
+ function reset(){sn=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];dir=nd=D.r;score=0;alive=true;place();$('#sc',b).textContent=0;draw()}
+ function step(){if(!alive)return;dir=nd;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
+  if(h.x<0||h.y<0||h.x>14||h.y>14||sn.some(s=>s.x==h.x&&s.y==h.y)){alive=false;draw();return}
+  sn.unshift(h);if(h.x==food.x&&h.y==food.y){score++;$('#sc',b).textContent=score;if(score>=5)ach('snake');if(score>best){best=score;S.s('snake',best);$('#bs',b).textContent=best}place()}else sn.pop();draw()}
+ b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>turn(x.dataset.d));$('#rs',b).onclick=reset;
+ const kd=e=>{const m={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(m&&w.classList.contains('active')){e.preventDefault();turn(m)}};document.addEventListener('keydown',kd);
+ let sx,sy;cv.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};cv.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))};cv.style.touchAction='none';
+ reset();const t=setInterval(step,130);return()=>{clearInterval(t);document.removeEventListener('keydown',kd)}}},
+term:{n:'Terminal',ic:'💻',init(b){
+ b.innerHTML='<pre id="to">ANITA OS 19.0 · terminal interna\nEscribe "help" para ver los comandos.\n</pre><div class="row"><input class="in" id="ti" placeholder="comando" autocomplete="off" autocapitalize="off" aria-label="Comando"><button class="btn on" id="te">Enviar</button></div>';
+ const o=$('#to',b),i=$('#ti',b),p=t=>{o.textContent+=t+'\n';o.scrollTop=1e9};
+ const C={help:()=>'Comandos: help, about, date, apps, theme [nombre], open [app], notas, logros, clear, version',
+  about:()=>'ANITA OS 19.0 — The Birthday Edition\nCreado por Jheferson para Anita, 26 de diciembre de 2026.',
+  date:()=>new Date().toLocaleString('es'),version:()=>'ANITA OS 19.0 (build cumpleaños)',
+  apps:()=>Object.entries(APPS).map(([k,a])=>k+' → '+a.n).join('\n'),
+  notas:()=>'Tienes '+notes.length+' notas y '+tasks.length+' tareas.',
+  logros:()=>cfg.ach.length+' de '+Object.keys(ACH).length+' logros.',
+  clear:()=>{o.textContent='';return null},
+  theme:a=>{if(!a)return TH.map((t,x)=>x+': '+t[0]).join('\n');const x=TH.findIndex((t,n)=>t[0].toLowerCase().includes(a)||String(n)==a);if(x<0)return'Tema no encontrado. Escribe "theme" para ver la lista.';setTheme(x);return'Tema: '+TH[x][0]},
+  open:a=>{if(!APPS[a])return'App no encontrada. Escribe "apps".';openApp(a);return'Abriendo '+APPS[a].n+'…'},
+  anita:()=>{ach('secret');return'🎂 Feliz cumpleaños, Anita. Este sistema entero es para ti.'}};
+ function run(){const v=i.value.trim().toLowerCase();if(!v)return;i.value='';p('> '+v);const[c,...r]=v.split(/\s+/);const f=C[c];const t=f?f(r.join(' ')):'Comando desconocido: '+c+'. Prueba "help".';if(t)p(t)}
+ $('#te',b).onclick=run;i.onkeydown=e=>{if(e.key=='Enter')run()}}},
+ach:{n:'Logros',ic:'🏆',init(b){
+ const k=Object.keys(ACH),d=cfg.ach.length;
+ b.innerHTML='<b>'+d+' de '+k.length+' logros</b><div class="prog"><i style="width:'+d/k.length*100+'%"></i></div>'+k.map(x=>'<div class="tk'+(cfg.ach.includes(x)?'':' d')+'"><span style="text-decoration:none;opacity:1">'+(cfg.ach.includes(x)?'🏆':'🔒')+' <b>'+ACH[x][0]+'</b><br><small>'+ACH[x][1]+'</small></span></div>').join('')}},
+set:{n:'Ajustes',ic:'⚙️',init(b){
+ const kb=()=>(new Blob([JSON.stringify({cfg,notes,tasks})]).size/1024).toFixed(1);
+ b.innerHTML='<b>Temas</b><div class="row" id="st"></div><b>Fondos</b><div class="row" id="sf"></div><b>Sistema</b><div class="row"><button class="btn" id="sa">Animaciones</button><button class="btn" id="sd">Modo oscuro</button><button class="btn" id="sw">Widgets</button></div><b>Datos</b><small>Datos internos de ANITA OS: '+kb()+' KB (notas, tareas y ajustes).'+(S.ok?'':' Tu navegador no permite guardar aquí: usa Exportar para no perder nada.')+'</small><div class="row"><button class="btn on" id="ex">Exportar respaldo</button><button class="btn" id="im">Importar respaldo</button><input type="file" id="fi" accept=".json,application/json" hidden></div><button class="btn" id="rst">Restablecer ANITA OS</button><small id="vr">ANITA OS 19.0 · The Birthday Edition</small>';
+ const g=i=>$('#'+i,b);
+ function R(){g('st').innerHTML='';TH.forEach((t,i)=>{const x=el('button','btn'+(i==cfg.theme?' on':''),t[0]);x.onclick=()=>{setTheme(i);R()};g('st').append(x)});g('sf').innerHTML='';BG.forEach((v,i)=>{const x=el('button','sw'+(i==cfg.bg?' on':''));x.style.background=v;x.setAttribute('aria-label','Fondo '+(i+1));x.onclick=()=>{cfg.bg=i;save();applyTheme();R()};g('sf').append(x)});
+  [['sa','anim'],['sd','dark'],['sw','widgets']].forEach(([i,k])=>g(i).classList.toggle('on',cfg[k]))}
+ [['sa','anim'],['sd','dark'],['sw','widgets']].forEach(([i,k])=>g(i).onclick=()=>{cfg[k]=!cfg[k];save();applyTheme();R()});
+ g('ex').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:19,cfg,notes,tasks,paint:S.g('paint',null)})],{type:'application/json'}));a.download='anita_os_respaldo.json';a.click();toast('Respaldo exportado','Guarda el archivo en un lugar seguro')};
+ g('im').onclick=()=>g('fi').click();
+ g('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o.cfg!='object'||!Array.isArray(o.notes)||!Array.isArray(o.tasks)||!o.notes.every(n=>n&&typeof n.t=='string'&&typeof n.b=='string')||!o.tasks.every(t=>t&&typeof t.t=='string'))throw 0;
+  if(!confirm('Esto reemplazará tus datos actuales. ¿Continuar?'))return;
+  S.s('cfg',Object.assign({},cfg,o.cfg));S.s('notes',o.notes.map(n=>({id:n.id||Math.random(),t:n.t,b:n.b,f:n.f?1:0,u:+n.u||Date.now()})));S.s('tasks',o.tasks.map(t=>({t:t.t,p:[0,1,2].includes(t.p)?t.p:1,d:!!t.d})));if(typeof o.paint=='string'&&o.paint.startsWith('data:image/'))S.s('paint',o.paint);location.reload()}catch(x){toast('No se pudo importar','El archivo no es un respaldo válido de ANITA OS')}};r.readAsText(f)};
+ g('rst').onclick=()=>{if(confirm('Se borrarán notas, tareas, dibujo y logros. ¿Restablecer ANITA OS?')){['cfg','notes','tasks','paint','snake'].forEach(k=>{try{localStorage.removeItem('aos_'+k)}catch(e){}delete mem[k]});location.reload()}};
+ let n=0;g('vr').onclick=()=>{if(++n==5){ach('secret');toast('🎂 Secreto','Mensaje oculto: gracias por existir, Anita.')}};R()}}
+};
+/* ===== APLICACIONES (lote 2) ===== */
+cfg.hidden=cfg.hidden||[];
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dl=(href,name)=>{const a=el('a');a.href=href;a.download=name;a.click()};
+APPS.cal={n:'Calendario',ic:'📅',init(b){
+ let ev=S.g('events',{}),m=new Date();m.setDate(1);let sel=dk(new Date());
+ b.innerHTML='<div class="row"><button class="btn" id="pv" aria-label="Mes anterior">◀</button><b id="mt" class="sp" style="text-align:center"></b><button class="btn" id="nx" aria-label="Mes siguiente">▶</button></div><div id="gr" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center"></div><b id="sd"></b><div id="el" style="display:flex;flex-direction:column;gap:6px"></div><div class="row"><input class="in" id="et" placeholder="Nuevo evento" aria-label="Nuevo evento"><button class="btn on" id="ea">Añadir</button></div>';
+ const g=i=>$('#'+i,b);
+ function R(){const y=m.getFullYear(),mo=m.getMonth();g('mt').textContent=m.toLocaleDateString('es',{month:'long',year:'numeric'});
+  let h='LMXJVSD'.split('').map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((m.getDay()+6)%7);
+  for(let d=1;d<=new Date(y,mo+1,0).getDate();d++){const k=dk(new Date(y,mo,d));h+='<button class="btn" data-k="'+k+'" aria-label="'+k+'" style="padding:6px 0;'+(k==sel?'outline:3px solid var(--acc2);':'')+(k=='2026-12-26'?'background:var(--acc);color:#fff;':'')+'">'+d+(ev[k]&&ev[k].length?'•':'')+'</button>'}
+  g('gr').innerHTML=h;g('gr').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{sel=x.dataset.k;R()});
+  g('sd').textContent=new Date(sel+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})+(sel=='2026-12-26'?' 🎂 Cumpleaños de Anita':'');
+  const l=g('el');l.innerHTML=(ev[sel]||[]).length?'':'<small>No hay eventos este día.</small>';
+  (ev[sel]||[]).forEach((t,i)=>{const r=el('div','tk','<span>'+esc(t)+'</span><button class="btn" aria-label="Eliminar">🗑</button>');$('button',r).onclick=()=>{ev[sel].splice(i,1);S.s('events',ev);R()};l.append(r)})}
+ g('pv').onclick=()=>{m.setMonth(m.getMonth()-1);R()};g('nx').onclick=()=>{m.setMonth(m.getMonth()+1);R()};
+ g('ea').onclick=()=>{const v=g('et').value.trim();if(!v)return;(ev[sel]=ev[sel]||[]).push(v);g('et').value='';S.s('events',ev);R()};
+ g('et').onkeydown=e=>{if(e.key=='Enter')g('ea').click()};R()}};
+APPS.plan={n:'Planner',ic:'🗓️',init(b){
+ const k='plan_'+dk(new Date());let p=S.g(k,[]);
+ b.innerHTML='<b>Plan de hoy</b><div class="row"><input type="time" class="in" id="pt" value="09:00" style="max-width:130px" aria-label="Hora"><input class="in" id="px" placeholder="Actividad" aria-label="Actividad"><button class="btn on" id="pa">Añadir</button></div><div class="prog"><i id="pg"></i></div><div id="pl" style="display:flex;flex-direction:column;gap:6px"></div>';
+ const g=i=>$('#'+i,b);
+ function R(){p.sort((a,c)=>a.h.localeCompare(c.h));S.s(k,p);const d=p.filter(x=>x.d).length;g('pg').style.width=(p.length?d/p.length*100:0)+'%';const l=g('pl');l.innerHTML=p.length?'':'<small>Tu día está libre. Añade tu primera actividad.</small>';
+  p.forEach(x=>{const r=el('div','tk'+(x.d?' d':''),'<input type="checkbox" aria-label="Hecha"'+(x.d?' checked':'')+'><small>'+x.h+'</small><span>'+esc(x.t)+'</span><button class="btn" aria-label="Eliminar">🗑</button>');$('input',r).onchange=e=>{x.d=e.target.checked;R()};$('button',r).onclick=()=>{p=p.filter(y=>y!==x);R()};l.append(r)})}
+ g('pa').onclick=()=>{const v=g('px').value.trim();if(!v)return;p.push({h:g('pt').value||'00:00',t:v,d:false});g('px').value='';R()};R()}};
+APPS.color={n:'Color Studio',ic:'🌈',init(b){
+ let fav=S.g('colors',[]);
+ b.innerHTML='<div class="row"><input type="color" id="cc" value="#d6409f" style="width:60px;height:48px" aria-label="Color"><div class="sp"><b id="ch"></b><br><small id="cr"></small></div><button class="btn" id="cp">Copiar HEX</button><button class="btn" id="cs">★ Guardar</button></div><b>Combinaciones</b><div id="pa"></div><b>Favoritos</b><div class="row" id="fv"></div>';
+ const g=i=>$('#'+i,b);
+ const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),hex=(r,gg,bb)=>'#'+[r,gg,bb].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');
+ function hsl(h){let[r,gg,bb]=rgb(h).map(x=>x/255);const M=Math.max(r,gg,bb),n=Math.min(r,gg,bb);let H=0,Sx=0,L=(M+n)/2;if(M!=n){const d=M-n;Sx=L>.5?d/(2-M-n):d/(M+n);H=M==r?(gg-bb)/d+(gg<bb?6:0):M==gg?(bb-r)/d+2:(r-gg)/d+4;H*=60}return[H,Sx,L]}
+ function fromHsl(H,Sx,L){H=(H%360+360)%360;const a=Sx*Math.min(L,1-L),f=n=>{const k=(n+H/30)%12;return L-a*Math.max(-1,Math.min(k-3,9-k,1))};return hex(f(0)*255,f(8)*255,f(4)*255)}
+ const sw=(c,t)=>'<button class="sw" data-c="'+c+'" style="background:'+c+';width:'+(t||56)+'px" title="'+c+'" aria-label="'+c+'"></button>';
+ function R(){const c=g('cc').value,[H,Sx,L]=hsl(c);g('ch').textContent=c.toUpperCase();g('cr').textContent='RGB '+rgb(c).join(', ');
+  const rows=[['Complementario',[0,180]],['Análogos',[-30,0,30]],['Triada',[0,120,240]],['Tetrada',[0,90,180,270]]];
+  g('pa').innerHTML=rows.map(([n,a])=>'<div class="row" style="margin:4px 0"><small style="width:100px">'+n+'</small>'+a.map(o=>sw(fromHsl(H+o,Sx,L))).join('')+'</div>').join('');
+  g('fv').innerHTML=fav.length?fav.map(x=>sw(x,44)).join(''):'<small>Aún no tienes favoritos.</small>';
+  b.querySelectorAll('.sw').forEach(x=>x.onclick=()=>{g('cc').value=x.dataset.c;R()})}
+ g('cc').oninput=R;
+ g('cp').onclick=()=>{const t=g('cc').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado',t),()=>toast('No se pudo copiar',t))};
+ g('cs').onclick=()=>{const c=g('cc').value;if(!fav.includes(c)){fav.push(c);S.s('colors',fav)}R()};R()}};
+APPS.pixel={n:'Pixel Lab',ic:'👾',init(b){
+ b.innerHTML='<div class="row"><input type="color" id="pc" value="#7c5cff" style="width:46px;height:40px" aria-label="Color"><select class="in" id="pz" style="max-width:110px" aria-label="Cuadrícula"><option>8</option><option selected>16</option><option>32</option></select><button class="btn" id="pe">Borrar</button><button class="btn" id="pl">Reiniciar</button><button class="btn on" id="pd">PNG</button></div><canvas id="cv" class="cvs sq" width="320" height="320" style="max-width:360px;image-rendering:pixelated" aria-label="Lienzo de píxeles"></canvas>';
+ const g=i=>$('#'+i,b),cv=g('cv'),c=cv.getContext('2d');let n=16,d=[],er=false,dr=false;
+ function init(){n=+g('pz').value;d=Array(n*n).fill(null);R()}
+ function R(){c.fillStyle='#fff';c.fillRect(0,0,320,320);const s=320/n;d.forEach((v,i)=>{if(v){c.fillStyle=v;c.fillRect(i%n*s,Math.floor(i/n)*s,s,s)}});c.strokeStyle='rgba(0,0,0,.12)';c.beginPath();for(let i=1;i<n;i++){c.moveTo(i*s,0);c.lineTo(i*s,320);c.moveTo(0,i*s);c.lineTo(320,i*s)}c.stroke()}
+ function put(e){const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*n),y=Math.floor((e.clientY-r.top)/r.height*n);if(x<0||y<0||x>=n||y>=n)return;d[y*n+x]=er?null:g('pc').value;R()}
+ cv.style.touchAction='none';cv.onpointerdown=e=>{dr=true;cv.setPointerCapture(e.pointerId);put(e)};cv.onpointermove=e=>{if(dr)put(e)};cv.onpointerup=()=>dr=false;
+ g('pz').onchange=()=>{if(!d.some(Boolean)||confirm('Cambiar la cuadrícula borra el dibujo. ¿Continuar?'))init();else g('pz').value=n};
+ g('pe').onclick=()=>{er=!er;g('pe').classList.toggle('on',er)};g('pl').onclick=()=>{if(confirm('¿Reiniciar el lienzo?'))init()};
+ g('pd').onclick=()=>{const o=el('canvas');o.width=o.height=n*16;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);d.forEach((v,i)=>{if(v){x.fillStyle=v;x.fillRect(i%n*16,Math.floor(i/n)*16,16,16)}});dl(o.toDataURL(),'pixel_anita.png')};init()}};
+APPS.writer={n:'Writer',ic:'✍️',init(b){
+ b.innerHTML='<div class="row"><button class="btn" data-c="bold"><b>N</b></button><button class="btn" data-c="italic"><i>K</i></button><button class="btn" data-c="insertUnorderedList" aria-label="Lista">• Lista</button><button class="btn" data-c="justifyLeft" aria-label="Izquierda">⇤</button><button class="btn" data-c="justifyCenter" aria-label="Centro">↔</button><button class="btn" data-c="justifyRight" aria-label="Derecha">⇥</button></div><div id="ed" contenteditable="true" role="textbox" aria-label="Documento" class="in" style="flex:1;min-height:180px;overflow:auto;background:#fff;color:#222;line-height:1.6"></div><div class="row"><small id="wc"></small><span class="sp"></span><button class="btn" id="nw">Nuevo</button><button class="btn on" id="ex">Exportar .txt</button></div>';
+ const ed=$('#ed',b);ed.innerHTML=S.g('writer','');
+ const cnt=()=>{const t=ed.innerText.trim();$('#wc',b).textContent=(t?t.split(/\s+/).length:0)+' palabras'};
+ ed.oninput=()=>{S.s('writer',ed.innerHTML);cnt()};
+ b.querySelectorAll('[data-c]').forEach(x=>{x.onmousedown=e=>e.preventDefault();x.onclick=()=>{ed.focus();document.execCommand(x.dataset.c);ed.oninput()}});
+ $('#nw',b).onclick=()=>{if(!ed.innerText.trim()||confirm('¿Empezar un documento nuevo? El actual se borrará.')){ed.innerHTML='';ed.oninput()}};
+ $('#ex',b).onclick=()=>dl(URL.createObjectURL(new Blob([ed.innerText],{type:'text/plain'})),'documento_anita.txt');cnt()}};
+APPS.mem={n:'Memory',ic:'🃏',init(b){
+ b.innerHTML='<div class="row"><b>Movimientos: <span id="mv">0</span></b><span class="sp"></span><button class="btn" id="rs">Reiniciar</button></div><div id="gd" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;align-self:center;width:100%"></div><small id="ms">Encuentra las 8 parejas. Toca dos cartas.</small>';
+ const E=['🌸','🎂','🎁','🎈','🎨','⭐','🐱','🍓'];let cs,op,mv,lock,tm;
+ function reset(){clearTimeout(tm);cs=[...E,...E].map((e,i)=>({e,u:false,m:false})).sort(()=>Math.random()-.5);op=[];mv=0;lock=false;$('#ms',b).textContent='Encuentra las 8 parejas. Toca dos cartas.';R()}
+ function R(){$('#mv',b).textContent=mv;const bd=$('#gd',b);bd.innerHTML='';cs.forEach((c,i)=>{const x=el('button','btn',c.u||c.m?c.e:'?');x.style.cssText='font-size:28px;min-height:70px;'+(c.m?'background:var(--acc2);':'');x.setAttribute('aria-label',c.u||c.m?c.e:'Carta oculta');x.onclick=()=>{if(lock||c.u||c.m)return;c.u=true;op.push(c);if(op.length==2){mv++;if(op[0].e==op[1].e){op.forEach(o=>{o.m=true;o.u=false});op=[];if(cs.every(o=>o.m))$('#ms',b).textContent=(confetti(),'¡Ganaste en '+mv+' movimientos! 🎉')}else{lock=true;tm=setTimeout(()=>{op.forEach(o=>o.u=false);op=[];lock=false;R()},800)}}R()};bd.append(x)})}
+ $('#rs',b).onclick=reset;reset();return()=>clearTimeout(tm)}};
+APPS.puz={n:'Puzzle',ic:'🧩',init(b){
+ b.innerHTML='<div class="row"><b>Movimientos: <span id="mv">0</span></b><span class="sp"></span><button class="btn" id="rs">Mezclar</button></div><div id="gd" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;align-self:center;width:100%"></div><small id="ms">Ordena los números del 1 al 8. Toca una ficha junto al hueco.</small>';
+ let t,mv;
+ const adj=(i,j)=>Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))==1;
+ function reset(){t=[1,2,3,4,5,6,7,8,0];let z=8;for(let k=0;k<120;k++){const o=[...Array(9).keys()].filter(i=>adj(i,z)),n=o[rnd(o.length)];t[z]=t[n];t[n]=0;z=n}mv=0;$('#ms',b).textContent='Ordena los números del 1 al 8. Toca una ficha junto al hueco.';R()}
+ function R(){$('#mv',b).textContent=mv;const bd=$('#gd',b);bd.innerHTML='';t.forEach((v,i)=>{const x=el('button','btn',v||'');x.style.cssText='font-size:28px;min-height:80px;'+(v?'':'visibility:hidden');x.onclick=()=>{const z=t.indexOf(0);if(!adj(i,z))return;t[z]=v;t[i]=0;mv++;R();if(t.slice(0,8).every((q,k)=>q==k+1))$('#ms',b).textContent=(confetti(),'¡Resuelto en '+mv+' movimientos! 🎉')};bd.append(x)})}
+ $('#rs',b).onclick=reset;reset()}};
+APPS.rand={n:'Random Lab',ic:'🎲',init(b){
+ const P=a=>a[rnd(a.length)],ID=['Dibuja a tu animal favorito con sombrero','Escribe una historia de cinco líneas','Haz una playlist para hoy','Aprende una palabra en otro idioma','Diseña tu habitación ideal','Fotografía algo de color azul','Inventa un postre y ponle nombre'],SY=['ka','mi','lu','ra','no','vi','sa','te','zu','li','mo','da'];
+ b.innerHTML='<div class="card"><div class="row"><b class="sp">Color</b><button class="btn" id="a1">Generar</button></div><div id="o1" style="height:46px;border-radius:10px;margin-top:8px"></div><small id="t1"></small></div><div class="card"><div class="row"><b class="sp">Idea</b><button class="btn" id="a2">Generar</button></div><div id="o2"></div></div><div class="card"><div class="row"><b class="sp">Nombre ficticio</b><button class="btn" id="a3">Generar</button></div><div id="o3"></div></div><div class="card"><div class="row"><b class="sp">Combinación</b><button class="btn" id="a4">Generar</button></div><div id="o4"></div></div><div class="card"><b>Ruleta</b><textarea class="in" id="ro" rows="4" aria-label="Opciones de la ruleta">Pizza\nPelícula\nPaseo\nDibujar</textarea><div class="row" style="margin-top:8px"><button class="btn on" id="a5">Girar</button><b id="o5" class="sp"></b></div></div>';
+ const g=i=>$('#'+i,b);let tm;
+ g('a1').onclick=()=>{const c='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');g('o1').style.background=c;g('t1').textContent=c.toUpperCase()};
+ g('a2').onclick=()=>g('o2').textContent=P(ID);
+ g('a3').onclick=()=>{let n='';for(let i=0;i<2+rnd(2);i++)n+=P(SY);g('o3').textContent=n[0].toUpperCase()+n.slice(1)};
+ g('a4').onclick=()=>g('o4').textContent=P(['Un gato','Un zorro','Un pulpo','Un dragón'])+' '+P(['azul','dorado','curioso','dormilón'])+' en '+P(['la luna','un faro','Tokio','el bosque']);
+ g('a5').onclick=()=>{const o=g('ro').value.split('\n').map(x=>x.trim()).filter(Boolean);if(o.length<2){g('o5').textContent='Escribe al menos 2 opciones';return}clearInterval(tm);let n=0;tm=setInterval(()=>{g('o5').textContent=P(o);if(++n>14){clearInterval(tm);g('o5').textContent='🎯 '+g('o5').textContent}},70)};
+ return()=>clearInterval(tm)}};
+APPS.world={n:'Reloj mundial',ic:'🌍',init(b){
+ const C=[['Bogotá','America/Bogota'],['Madrid','Europe/Madrid'],['Ciudad de México','America/Mexico_City'],['Buenos Aires','America/Argentina/Buenos_Aires'],['Nueva York','America/New_York'],['Londres','Europe/London'],['Tokio','Asia/Tokyo'],['Sídney','Australia/Sydney']];
+ function R(){b.innerHTML=C.map(([n,z])=>{const d=new Date();return'<div class="tk"><span><b>'+n+'</b><br><small>'+d.toLocaleDateString('es',{timeZone:z,weekday:'short',day:'numeric',month:'short'})+'</small></span><b class="big" style="font-size:26px">'+d.toLocaleTimeString('es',{timeZone:z,hour:'2-digit',minute:'2-digit'})+'</b></div>'}).join('')}
+ R();const t=setInterval(R,1000);return()=>clearInterval(t)}};
+APPS.conv={n:'Conversor',ic:'📐',init(b){
+ const U={Longitud:{m:1,km:1e3,cm:.01,mm:.001,mi:1609.344,ft:.3048,in:.0254},Masa:{kg:1,g:.001,lb:.45359237,oz:.028349523},Volumen:{l:1,ml:.001,gal:3.785411784,taza:.2365882365},Tiempo:{s:1,min:60,h:3600,día:86400,semana:604800},Temperatura:{'°C':0,'°F':0,K:0}};
+ b.innerHTML='<select class="in" id="ca" aria-label="Categoría">'+Object.keys(U).map(k=>'<option>'+k+'</option>').join('')+'</select><input class="in" id="va" type="number" value="1" aria-label="Valor"><div class="row"><select class="in" id="fr" aria-label="De"></select><b>→</b><select class="in" id="to" aria-label="A"></select></div><div class="disp"><div id="rs">0</div></div>';
+ const g=i=>$('#'+i,b);
+ function fill(){const u=Object.keys(U[g('ca').value]);g('fr').innerHTML=g('to').innerHTML=u.map(k=>'<option>'+k+'</option>').join('');g('to').selectedIndex=1;R()}
+ const toC=(v,u)=>u=='°C'?v:u=='°F'?(v-32)*5/9:v-273.15,fromC=(v,u)=>u=='°C'?v:u=='°F'?v*9/5+32:v+273.15;
+ function R(){const c=g('ca').value,v=parseFloat(g('va').value);if(isNaN(v)){g('rs').textContent='Escribe un número';return}const a=g('fr').value,z=g('to').value;const r=c=='Temperatura'?fromC(toC(v,a),z):v*U[c][a]/U[c][z];g('rs').textContent=String(parseFloat(r.toPrecision(8)))+' '+z}
+ g('ca').onchange=fill;['va','fr','to'].forEach(i=>g(i).oninput=R);fill()}};
+APPS.music={n:'Música',ic:'🎵',init(b){
+ b.innerHTML='<input type="file" id="fi" accept="audio/*" multiple hidden><button class="btn on" id="ad">+ Añadir canciones del dispositivo</button><b id="np">Sin música cargada</b><input type="range" id="pr" min="0" max="100" value="0" aria-label="Progreso"><div class="row" style="justify-content:center"><button class="btn" id="pv" aria-label="Anterior">⏮</button><button class="btn on" id="pp" aria-label="Reproducir o pausar">▶</button><button class="btn" id="nx" aria-label="Siguiente">⏭</button></div><div class="row"><small>🔊</small><input type="range" id="vo" min="0" max="1" step="0.05" value="0.7" aria-label="Volumen" class="sp"></div><div id="pl" style="display:flex;flex-direction:column;gap:6px"></div><small>La lista es temporal: al cerrar la app deberás cargar tus canciones otra vez.</small>';
+ const g=i=>$('#'+i,b),au=new Audio(),L=[];let cur=-1;au.volume=.7;
+ const play=i=>{if(!L.length)return;cur=(i+L.length)%L.length;au.src=L[cur].u;au.play().catch(()=>{});g('np').textContent='♪ '+L[cur].n;R()};
+ function R(){g('pp').textContent=au.paused?'▶':'⏸';g('pl').innerHTML='';L.forEach((s,i)=>{const x=el('button','btn'+(i==cur?' on':''),esc(s.n));x.style.textAlign='left';x.onclick=()=>play(i);g('pl').append(x)})}
+ g('ad').onclick=()=>g('fi').click();
+ g('fi').onchange=e=>{[...e.target.files].forEach(f=>L.push({n:f.name,u:URL.createObjectURL(f)}));if(cur<0)play(0);else R()};
+ g('pp').onclick=()=>{if(!L.length){g('fi').click();return}au.paused?au.play():au.pause()};
+ g('pv').onclick=()=>play(cur-1);g('nx').onclick=()=>play(cur+1);g('vo').oninput=e=>au.volume=+e.target.value;
+ au.onplay=au.onpause=R;au.onended=()=>play(cur+1);au.ontimeupdate=()=>{if(au.duration)g('pr').value=au.currentTime/au.duration*100};
+ g('pr').oninput=e=>{if(au.duration)au.currentTime=au.duration*e.target.value/100};R();
+ return()=>{au.pause();au.src='';L.forEach(s=>URL.revokeObjectURL(s.u))}}};
+APPS.gal={n:'Galería',ic:'🖼️',init(b){
+ b.innerHTML='<input type="file" id="fi" accept="image/*" multiple hidden><div class="row"><button class="btn on" id="ad">+ Añadir fotos</button><small>Se procesan en tu dispositivo y no se guardan de forma permanente.</small></div><div id="gr" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px"></div><div id="vw" style="display:none;flex-direction:column;gap:8px"><img id="im" alt="Foto ampliada" style="width:100%;max-height:55vh;object-fit:contain;border-radius:10px"><div class="row" style="justify-content:center"><button class="btn" id="pv">◀</button><button class="btn" id="cl">Cerrar</button><button class="btn" id="dl">Eliminar</button><button class="btn" id="nx">▶</button></div></div>';
+ const g=i=>$('#'+i,b),L=[];let cur=0;
+ function R(){g('vw').style.display='none';g('gr').style.display='grid';g('gr').innerHTML=L.length?'':'<small>La galería está vacía. Añade fotos para verlas aquí.</small>';L.forEach((u,i)=>{const x=el('button','btn','<img src="'+u+'" alt="Foto '+(i+1)+'" style="width:100%;height:90px;object-fit:cover;border-radius:8px">');x.style.padding='2px';x.onclick=()=>V(i);g('gr').append(x)})}
+ function V(i){cur=(i+L.length)%L.length;g('im').src=L[cur];g('gr').style.display='none';g('vw').style.display='flex'}
+ g('ad').onclick=()=>g('fi').click();g('fi').onchange=e=>{[...e.target.files].forEach(f=>L.push(URL.createObjectURL(f)));R()};
+ g('pv').onclick=()=>V(cur-1);g('nx').onclick=()=>V(cur+1);g('cl').onclick=R;
+ g('dl').onclick=()=>{if(confirm('¿Quitar esta foto de la galería?')){URL.revokeObjectURL(L[cur]);L.splice(cur,1);R()}};R();
+ return()=>L.forEach(u=>URL.revokeObjectURL(u))}};
+APPS.wx={n:'Clima',ic:'⛅',init(b){
+ let w=S.g('wx',{c:'Mi ciudad',d:'Soleado',t:''});
+ b.innerHTML='<div class="card"><small>Demostración manual: ANITA OS no consulta el clima real. Escribe tú lo que ves por la ventana.</small></div><input class="in" id="c" placeholder="Ciudad" aria-label="Ciudad"><input class="in" id="t" type="number" placeholder="Temperatura en °C" aria-label="Temperatura"><select class="in" id="d" aria-label="Estado del cielo"><option>Soleado</option><option>Nublado</option><option>Lluvia</option><option>Tormenta</option><option>Viento</option><option>Noche despejada</option></select><div class="card" style="text-align:center"><div style="font-size:64px" id="ic"></div><div class="big" id="tt"></div><b id="cc"></b></div>';
+ const g=i=>$('#'+i,b),I={Soleado:'☀️',Nublado:'☁️',Lluvia:'🌧️',Tormenta:'⛈️',Viento:'💨','Noche despejada':'🌙'};
+ function R(){w={c:g('c').value||'Mi ciudad',d:g('d').value,t:g('t').value};S.s('wx',w);g('ic').textContent=I[w.d];g('tt').textContent=w.t!==''?w.t+'°C':'--';g('cc').textContent=w.c+' · '+w.d}
+ g('c').value=w.c==='Mi ciudad'?'':w.c;g('d').value=w.d;g('t').value=w.t;['c','t','d'].forEach(i=>g(i).oninput=R);R()}};
+APPS.store={n:'Tienda',ic:'🛍️',init(b){
+ const D=Object.assign({notes:'Escribe y organiza ideas',tasks:'Lista de pendientes',calc:'Operaciones rápidas',paint:'Dibuja y descarga',snake:'Juego clásico',term:'Comandos de ANITA OS',ach:'Tu progreso',set:'Temas y respaldo',cal:'Eventos por día',plan:'Tu día en horas',color:'Paletas y combinaciones',pixel:'Arte pixelado',writer:'Escritura con formato',mem:'Encuentra las parejas',puz:'Rompecabezas deslizante',rand:'Ideas, nombres y ruleta',world:'Hora en 8 ciudades',conv:'Longitud, masa, volumen…',music:'Tu música local',gal:'Tus fotos, en privado',wx:'Panel de clima manual',store:'Esta tienda'},window.DESC||{});
+ function R(){b.innerHTML='<small>Elige qué apps quieres ver en tu escritorio. Puedes cambiarlas cuando quieras.</small>';Object.entries(APPS).forEach(([k,a])=>{const ins=!cfg.hidden.includes(k),fix=k=='set'||k=='store';const r=el('div','tk','<span style="font-size:28px;flex:none">'+a.ic+'</span><span><b>'+a.n+'</b><br><small>'+(D[k]||'')+'</small></span>');const o=el('button','btn',ins?'Abrir':'Instalar');o.onclick=()=>ins?openApp(k):(cfg.hidden=cfg.hidden.filter(x=>x!=k),save(),buildDesk(),renderStart(),R());r.append(o);if(ins&&!fix){const u=el('button','btn','Quitar');u.onclick=()=>{cfg.hidden.push(k);save();closeWin(k);buildDesk();renderStart();R()};r.append(u)}b.append(r)})}
+ R()}};
+
+/* ===== Generador de QR propio (modo byte, versiones 1-10, corrección L/M) ===== */
+const QR=(()=>{
+ const ECPB={L:[7,10,15,20,26,18,20,24,30,18],M:[10,16,26,18,24,16,18,22,22,26]},NB={L:[1,1,1,1,1,2,2,2,2,4],M:[1,1,1,2,2,4,4,4,5,5]},FB={L:1,M:0};
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>=7)r-=36}return r};
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+ const rsDiv=d=>{const r=Array(d).fill(0);r[d-1]=1;let rt=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],rt);if(j+1<d)r[j]^=r[j+1]}rt=mul(rt,2)}return r};
+ const rsRem=(data,dv)=>{const r=Array(dv.length).fill(0);for(const b of data){const f=b^r.shift();r.push(0);dv.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+ function make(text,ecc){
+  ecc=ecc||'M';const bytes=[...new TextEncoder().encode(text)];let ver=0;
+  for(let v=1;v<=10;v++){const cap=Math.floor(raw(v)/8)-ECPB[ecc][v-1]*NB[ecc][v-1];if(4+(v<10?8:16)+8*bytes.length<=cap*8){ver=v;break}}
+  if(!ver)return null;
+  const nb=NB[ecc][ver-1],ecl=ECPB[ecc][ver-1],rawCw=Math.floor(raw(ver)/8),dataCw=rawCw-ecl*nb;
+  const bits=[],put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(b=>put(b,8));
+  put(0,Math.min(4,dataCw*8-bits.length));while(bits.length%8)bits.push(0);
+  const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+  for(let p=0xEC;data.length<dataCw;p^=0xEC^0x11)data.push(p);
+  const nShort=nb-rawCw%nb,sLen=Math.floor(rawCw/nb),rs=rsDiv(ecl),blocks=[];let k=0;
+  for(let i=0;i<nb;i++){const dl=sLen-ecl+(i<nShort?0:1),dat=data.slice(k,k+dl);k+=dl;const ec=rsRem(dat,rs);if(i<nShort)dat.push(0);blocks.push(dat.concat(ec))}
+  const all=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((bl,j)=>{if(i!=sLen-ecl||j>=nShort)all.push(bl[i])});
+  const size=ver*4+17,M=Array.from({length:size},()=>Array(size).fill(false)),F=Array.from({length:size},()=>Array(size).fill(false));
+  const set=(x,y,v)=>{M[y][x]=v;F[y][x]=true};
+  for(let i=0;i<size;i++){set(6,i,i%2==0);set(i,6,i%2==0)}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)set(x,y,d!=2&&d!=4)}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  if(ver>1){const na=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(na*2-2))*2,pos=[6];for(let p=size-7;pos.length<na;p-=step)pos.splice(1,0,p);
+   for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i==0&&j==0)||(i==0&&j==na-1)||(i==na-1&&j==0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(pos[i]+dx,pos[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}}
+  const fmt=mask=>{const d=(FB[ecc]<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const bt=((d<<10)|r)^0x5412,g=i=>((bt>>>i)&1)==1;
+   for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+   for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true)};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const bt=(ver<<12)|r;for(let i=0;i<18;i++){const v=((bt>>>i)&1)==1,a=size-11+i%3,c=Math.floor(i/3);set(a,c,v);set(c,a,v)}}
+  let bi=0;for(let right=size-1;right>=1;right-=2){if(right==6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)==0,y=up?size-1-vert:vert;if(!F[y][x]&&bi<all.length*8){M[y][x]=((all[bi>>>3]>>>(7-(bi&7)))&1)==1;bi++}}}
+  const MK=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+  const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MK[m](x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0;for(let t=0;t<2;t++)for(let a=0;a<size;a++){let run=1;for(let c=1;c<size;c++){const cu=t?M[c][a]:M[a][c],pv=t?M[c-1][a]:M[a][c-1];if(cu==pv){run++;if(run==5)p+=3;else if(run>5)p++}else run=1}}for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(M[y][x]==M[y][x+1]&&M[y][x]==M[y+1][x]&&M[y][x]==M[y+1][x+1])p+=3;return p};
+  let best=0,bp=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}apply(m)}
+  apply(best);fmt(best);return M}
+ return{make}})();
+if(typeof module!=='undefined')module.exports=QR;
+
+/* ===== LOTE 3: recuerdos, papelera, QR y detalles ===== */
+Object.assign(ACH,{photo:['Primer recuerdo','Guardaste una foto'],music:['Caja de música','Escuchaste una melodía'],qr:['Mi primer QR','Creaste un código QR'],weather:['Cielo del día','Miraste el clima de tu ciudad']});
+window.DESC={notes:'Tus ideas y pensamientos',tasks:'Lo que quieres hacer hoy',plan:'Tu día, hora por hora',cal:'Fechas especiales y planes',paint:'Dibuja, pon sellos y guarda',pixel:'Arte con cuadritos',color:'Colores y combinaciones bonitas',writer:'Escribe con calma',gal:'Tus fotos favoritas, siempre contigo',music:'Cajita de música y tu música',mem:'Encuentra las parejas',puz:'Ordena las fichas',snake:'Un clásico para pasar el rato',rand:'Ideas, nombres y una ruleta',cofre:'Palabras mágicas y secretos',wx:'El cielo de tu ciudad',world:'¿Qué hora es allá?',conv:'Medidas para cocinar y más',calc:'Cuentas rápidas',qr:'Convierte un enlace en un QR',files:'Todo lo tuyo, en su lugar',bin:'Recupera lo que borraste',ach:'Todo lo que has descubierto',store:'Elige tus apps',set:'Temas, fondos y copias'};
+/* confeti */
+function confetti(){if(!cfg.anim)return;const E=['🎉','🎂','💖','⭐','🌸','🎈','✨'];for(let i=0;i<36;i++){const s=el('span','cf',E[rnd(E.length)]);s.style.cssText='left:'+rnd(100)+'vw;animation-duration:'+(2.2+Math.random()*2)+'s;animation-delay:'+(Math.random()*.6)+'s;font-size:'+(18+rnd(18))+'px';document.body.append(s);setTimeout(()=>s.remove(),5200)}}
+/* almacenamiento de fotos, dibujos y canciones (IndexedDB) */
+const DB={db:null,mem:[],
+ open(){return new Promise(r=>{try{const q=indexedDB.open('anita_os',1);q.onupgradeneeded=()=>q.result.createObjectStore('items',{keyPath:'id'});q.onsuccess=()=>{DB.db=q.result;r(true)};q.onerror=()=>r(false);q.onblocked=()=>r(false)}catch(e){r(false)}})},
+ st(m){return DB.db.transaction('items',m).objectStore('items')},
+ all(){return new Promise(r=>{if(!DB.db)return r(DB.mem.slice());const q=DB.st('readonly').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])})},
+ put(it){return new Promise(r=>{if(!DB.db){const i=DB.mem.findIndex(x=>x.id==it.id);i<0?DB.mem.push(it):DB.mem[i]=it;return r()}const q=DB.st('readwrite').put(it);q.onsuccess=q.onerror=()=>r()})},
+ del(id){return new Promise(r=>{if(!DB.db){DB.mem=DB.mem.filter(x=>x.id!=id);return r()}const q=DB.st('readwrite').delete(id);q.onsuccess=q.onerror=()=>r()})}};
+DB.ready=DB.open();
+const KN={photo:'Recuerdo',drawing:'Dibujo',song:'Canción'},KI={photo:'🖼️',drawing:'🎨',song:'🎵'};
+function shrink(file,max){max=max||1400;return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=el('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.86)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+/* primer encuentro: contenido de bienvenida */
+if(!cfg.seeded){cfg.seeded=1;cfg.hidden=['conv','world'];
+ if(!notes.length)notes.push({id:1,t:'Para Anita 💌',b:'Anita:\n\nFeliz cumpleaños número 19 🎂\n\nHice este lugar para ti, para que lo explores con calma: aquí puedes dibujar, escribir, jugar y guardar tus recuerdos. Todo es tuyo.\n\nEsta nota es para ti: escribe en ella lo que quieras.\n\n— Jheferson',f:1,u:Date.now()});
+ if(!tasks.length)tasks.push({t:'Pedir un deseo antes de soplar las velas 🎂',p:2,d:false},{t:'Dibujar algo de lo que imaginas ✏️',p:1,d:false},{t:'Guardar un recuerdo bonito en Recuerdos 🖼️',p:1,d:false},{t:'Escuchar la cajita de música 🎵',p:0,d:false});
+ const ev=S.g('events',{});[['2026-10-13','Empezamos ✨'],['2026-11-13','Un mes juntos 💖'],['2026-12-13','Dos meses juntos 💖'],['2026-12-26','🎂 ¡Cumpleaños de Anita! 19 años']].forEach(([k,t])=>{ev[k]=ev[k]||[];if(!ev[k].includes(t))ev[k].push(t)});S.s('events',ev);save()}
+const pl=n=>n+(n==1?' elemento':' elementos');
+/* ---- Mis cosas ---- */
+APPS.files={n:'Mis cosas',ic:'📁',init(b){
+ let at=null,mv=null;
+ const SYS=[['note','📝','Notas'],['photo','🖼️','Recuerdos'],['drawing','🎨','Dibujos'],['song','🎵','Mi música'],['doc','📄','Escritos'],['fav','⭐','Favoritos']],OP={note:'notes',photo:'gal',drawing:'paint',song:'music',doc:'writer'};
+ async function items(){await DB.ready;const a=(await DB.all()).filter(x=>!x.trashed).map(x=>({k:x.kind,id:x.id,n:x.cap||x.name||KN[x.kind],ico:KI[x.kind],fav:x.fav,fo:x.folder,db:x,blob:x.blob}));
+  notes.forEach(n=>a.push({k:'note',id:n.id,n:n.t||'Sin título',ico:'📝',fav:n.f,fo:n.folder,nt:n}));
+  if((S.g('writer','')||'').replace(/<[^>]*>/g,'').trim())a.push({k:'doc',id:'doc',n:'Mi escritura',ico:'📄'});return a}
+ async function R(){
+  const all=await items(),F=S.g('folders',[]);b.innerHTML='';
+  if(at==null){
+   b.append(el('b',null,'Mis cosas'));const gr=el('div');gr.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:8px';
+   const card=(ico,name,cnt,fn)=>{const x=el('button','btn','<span style="font-size:28px">'+ico+'</span><br><b>'+esc(name)+'</b><br><small>'+cnt+'</small>');x.style.padding='12px 6px';x.onclick=fn;gr.append(x)};
+   SYS.forEach(([k,ic,nm])=>card(ic,nm,pl((k=='fav'?all.filter(i=>i.fav):all.filter(i=>i.k==k)).length),()=>{at=k;R()}));
+   F.forEach(f=>card('📂',f,pl(all.filter(i=>i.fo==f).length),()=>{at='f:'+f;R()}));
+   card('🗑️','Papelera','Recuperar lo borrado',()=>openApp('bin'));b.append(gr);
+   const r=el('div','row','<input class="in" id="nf" placeholder="Nombre de una carpeta nueva" aria-label="Nombre de carpeta"><button class="btn on" id="cf">Crear carpeta</button>');b.append(r);
+   $('#cf',b).onclick=()=>{const v=$('#nf',b).value.trim();if(!v||F.includes(v))return;F.push(v);S.s('folders',F);R()};return}
+  const cust=at.startsWith('f:'),nm=cust?at.slice(2):SYS.find(s=>s[0]==at)[2];
+  const h=el('div','row','<button class="btn">← Volver</button><b class="sp">'+esc(nm)+'</b>');$('button',h).onclick=()=>{at=null;mv=null;R()};
+  if(cust){const d=el('button','btn','Quitar carpeta');d.onclick=()=>{if(confirm('¿Quitar la carpeta? Lo que tiene dentro no se borra.')){S.s('folders',F.filter(x=>x!=nm));notes.forEach(n=>{if(n.folder==nm)delete n.folder});save();all.filter(i=>i.db&&i.fo==nm).forEach(i=>{delete i.db.folder;DB.put(i.db)});at=null;R()}};h.append(d)}
+  b.append(h);
+  const L=all.filter(i=>at=='fav'?i.fav:cust?i.fo==nm:i.k==at);
+  if(!L.length){b.append(el('div','card','Esta carpeta está vacía todavía ✨'));return}
+  L.forEach(i=>{const d=el('div','tk','<span style="flex:none;font-size:22px">'+i.ico+'</span><span>'+esc(i.n)+'</span>');
+   const ab=el('button','btn','Abrir');ab.onclick=async()=>{if(i.k=='note')window.PEND_NOTE=i.id;if(i.k=='drawing')window.PEND_DRAW=i.blob;openApp(OP[i.k])};d.append(ab);
+   if(i.k!='doc'){const mo=el('button','btn','Mover');mo.onclick=()=>{mv=mv==i.id?null:i.id;R()};d.append(mo);
+    const tr=el('button','btn','🗑');tr.setAttribute('aria-label','Mover a la papelera');tr.onclick=async()=>{if(!confirm('¿Mover a la papelera? Podrás recuperarlo.'))return;if(i.nt){const bn=S.g('binNotes',[]);bn.push(Object.assign({},i.nt,{del:Date.now()}));S.s('binNotes',bn);notes=notes.filter(n=>n!==i.nt);save()}else{i.db.trashed=true;i.db.del=Date.now();await DB.put(i.db)}R()};d.append(tr)}
+   b.append(d);
+   if(mv==i.id){const m=el('div','row');m.style.paddingLeft='8px';[['','Sin carpeta'],...F.map(f=>[f,'📂 '+f])].forEach(([v,t])=>{const x=el('button','btn',t);x.onclick=async()=>{if(i.nt){v?i.nt.folder=v:delete i.nt.folder;save()}else{v?i.db.folder=v:delete i.db.folder;await DB.put(i.db)}mv=null;R()};m.append(x)});if(!F.length)m.append(el('small',null,'Crea una carpeta primero desde “Mis cosas”.'));b.append(m)}})}
+ R()}};
+/* ---- Papelera ---- */
+APPS.bin={n:'Papelera',ic:'🗑️',init(b){
+ async function R(){await DB.ready;const dbi=(await DB.all()).filter(x=>x.trashed),bn=S.g('binNotes',[]);b.innerHTML='';
+  const rows=[...bn.map(n=>({k:'note',n:n.t||'Sin título',ico:'📝',at:n.del,ref:n})),...dbi.map(x=>({k:x.kind,n:x.cap||x.name||KN[x.kind],ico:KI[x.kind],at:x.del,ref:x}))].sort((a,c)=>(c.at||0)-(a.at||0));
+  if(!rows.length){b.innerHTML='<div class="card" style="text-align:center">La papelera está vacía ✨<br><small>Lo que borres en tus apps aparecerá aquí por si te arrepientes.</small></div>';return}
+  const top=el('div','row','<small class="sp">'+pl(rows.length)+'</small><button class="btn" id="em">Vaciar papelera</button>');b.append(top);
+  rows.forEach(r=>{const d=el('div','tk','<span style="flex:none;font-size:22px">'+r.ico+'</span><span>'+esc(r.n)+'</span><button class="btn">Restaurar</button><button class="btn" aria-label="Eliminar para siempre">✕</button>');const[b1,b2]=d.querySelectorAll('button');
+   b1.onclick=async()=>{if(r.k=='note'){const x=Object.assign({},r.ref);delete x.del;notes.push(x);save();S.s('binNotes',S.g('binNotes',[]).filter(q=>q.id!==x.id))}else{r.ref.trashed=false;delete r.ref.del;await DB.put(r.ref)}R()};
+   b2.onclick=async()=>{if(!confirm('¿Eliminar para siempre? Ya no se podrá recuperar.'))return;if(r.k=='note')S.s('binNotes',S.g('binNotes',[]).filter(q=>q.id!==r.ref.id));else await DB.del(r.ref.id);R()};b.append(d)});
+  $('#em',b).onclick=async()=>{if(!confirm('¿Vaciar la papelera para siempre?'))return;S.s('binNotes',[]);for(const x of dbi)await DB.del(x.id);R()}}
+ R()}};
+/* ---- Recuerdos (galería) ---- */
+APPS.gal={n:'Recuerdos',ic:'🖼️',init(b){
+ b.innerHTML='<input type="file" id="fi" accept="image/*" multiple hidden><div class="row"><b class="sp">Mis recuerdos</b><button class="btn on" id="ad">+ Añadir fotos</button></div><small id="nt"></small><div id="gr" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px"></div><div id="vw" style="display:none;flex-direction:column;gap:8px"><img id="im" alt="" style="width:100%;max-height:50vh;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.06)"><input class="in" id="cp" placeholder="Escribe un pie de foto…" aria-label="Pie de foto"><div class="row" style="justify-content:center"><button class="btn" id="pv" aria-label="Anterior">◀</button><button class="btn" id="fv" aria-label="Favorita">🤍</button><button class="btn" id="cl">Volver</button><button class="btn" id="dl" aria-label="A la papelera">🗑</button><button class="btn" id="nx" aria-label="Siguiente">▶</button></div></div>';
+ const g=i=>$('#'+i,b);let L=[],U=[],cur=0;
+ async function load(){await DB.ready;U.forEach(u=>URL.revokeObjectURL(u));L=(await DB.all()).filter(x=>x.kind=='photo'&&!x.trashed).sort((a,c)=>c.at-a.at);U=L.map(x=>URL.createObjectURL(x.blob));g('nt').textContent=DB.db?'':'En este navegador los recuerdos solo duran mientras la app esté abierta.';R()}
+ function R(){g('vw').style.display='none';const gr=g('gr');gr.style.display='grid';gr.innerHTML='';
+  if(!L.length){gr.style.display='block';gr.innerHTML='<div class="card" style="text-align:center">Aquí vivirán tus recuerdos favoritos 💗<br><small>Añade una foto para empezar.</small></div>';return}
+  L.forEach((x,i)=>{const t=el('button','btn','<img src="'+U[i]+'" alt="'+esc(x.cap||'Recuerdo')+'" style="width:100%;height:96px;object-fit:cover;border-radius:8px">'+(x.fav?'<span style="position:absolute;top:4px;right:6px">❤️</span>':''));t.style.cssText='padding:2px;position:relative';t.onclick=()=>V(i);gr.append(t)})}
+ function V(i){cur=(i+L.length)%L.length;const x=L[cur];g('im').src=U[cur];g('cp').value=x.cap||'';g('fv').textContent=x.fav?'❤️':'🤍';g('gr').style.display='none';g('vw').style.display='flex'}
+ g('ad').onclick=()=>g('fi').click();
+ g('fi').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0;for(const f of fs){try{const bl=await shrink(f);await DB.put({id:'p'+Date.now()+'_'+Math.random(),kind:'photo',blob:bl,at:Date.now()});n++}catch(x){toast('No pude abrir esa foto','Prueba con otra imagen')}}if(n){ach('photo');toast('Recuerdos guardados','Ya están en tu galería 💗')}await load()};
+ g('cp').onchange=async()=>{L[cur].cap=g('cp').value;await DB.put(L[cur])};
+ g('fv').onclick=async()=>{L[cur].fav=!L[cur].fav;await DB.put(L[cur]);g('fv').textContent=L[cur].fav?'❤️':'🤍'};
+ g('dl').onclick=async()=>{if(confirm('¿Mover este recuerdo a la papelera? Podrás recuperarlo.')){L[cur].trashed=true;L[cur].del=Date.now();await DB.put(L[cur]);await load()}};
+ g('pv').onclick=()=>V(cur-1);g('nx').onclick=()=>V(cur+1);g('cl').onclick=async()=>{await load()};load();
+ return()=>U.forEach(u=>URL.revokeObjectURL(u))}};
+/* ---- Música: cajita de música + tu música ---- */
+APPS.music={n:'Música',ic:'🎵',init(b){
+ const FQ={c4:262,d4:294,e4:330,f4:349,g4:392,a4:440,b4:494,c5:523,d5:587,e5:659,f5:698,g5:784,a5:880},P=s=>s.split(' ').map(t=>{const[a,d]=t.split('/');return[FQ[a],+(d||1)]});
+ const BI=[{id:'bd',n:'Cumpleaños feliz',ic:'🎂',s:P('g4/.75 g4/.25 a4 g4 c5 b4/2 g4/.75 g4/.25 a4 g4 d5 c5/2 g4/.75 g4/.25 g5 e5 c5 b4 a4/2 f5/.75 f5/.25 e5 c5 d5 c5/2')},{id:'es',n:'Estrellita',ic:'⭐',s:P('c5 c5 g5 g5 a5 a5 g5/2 f5 f5 e5 e5 d5 d5 c5/2 g5 g5 f5 f5 e5 e5 d5/2 g5 g5 f5 f5 e5 e5 d5/2 c5 c5 g5 g5 a5 a5 g5/2 f5 f5 e5 e5 d5 d5 c5/2')}];
+ b.innerHTML='<div class="card" style="text-align:center"><div id="vn" style="font-size:54px">🎶</div><b id="np">Elige una melodía</b><input type="range" id="pr" min="0" max="100" value="0" aria-label="Progreso" style="width:100%"><div class="row" style="justify-content:center"><button class="btn" id="pv" aria-label="Anterior">⏮</button><button class="btn on" id="pp" aria-label="Reproducir o pausar">▶</button><button class="btn" id="nx" aria-label="Siguiente">⏭</button></div><div class="row"><small>🔊</small><input type="range" id="vo" min="0" max="1" step="0.05" value="0.7" aria-label="Volumen" class="sp"></div></div><b>Para ti</b><div id="bl" style="display:flex;flex-direction:column;gap:6px"></div><div class="row"><b class="sp">Mi música</b><button class="btn on" id="ad">+ Añadir canciones</button></div><input type="file" id="fi" accept="audio/*" multiple hidden><div id="ul" style="display:flex;flex-direction:column;gap:6px"></div><small id="un"></small>';
+ const g=i=>$('#'+i,b),au=new Audio();let ctx=null,mg=null,T=[...BI],cur=-1,vol=.7,t0=0,dur=1,tm=null,playing=false,US=[];au.volume=vol;
+ const stopSyn=()=>{clearInterval(tm);if(ctx){try{ctx.close()}catch(e){}ctx=null}};
+ const stopAll=()=>{au.pause();stopSyn();playing=false};
+ function playSyn(t){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('Sin sonido','Este navegador no puede reproducir la melodía');return}ctx=new AC();mg=ctx.createGain();mg.gain.value=vol;mg.connect(ctx.destination);let at=ctx.currentTime+.15;t0=at;const beat=.5;
+  t.s.forEach(([f,d])=>{const L=Math.max(d*beat*1.6,.5);[[f,.5],[f*2,.18],[f*3.01,.06]].forEach(([fr,ga])=>{const o=ctx.createOscillator(),gn=ctx.createGain();o.type='sine';o.frequency.value=fr;gn.gain.setValueAtTime(.0001,at);gn.gain.exponentialRampToValueAtTime(ga,at+.01);gn.gain.exponentialRampToValueAtTime(.0001,at+L);o.connect(gn);gn.connect(mg);o.start(at);o.stop(at+L+.05)});at+=d*beat});
+  dur=at-t0;tm=setInterval(()=>{if(!ctx)return;const p=(ctx.currentTime-t0)/dur;g('pr').value=Math.max(0,Math.min(100,p*100));if(p>=1.03)next()},300)}
+ function play(i){stopAll();cur=i;const t=T[i];g('pr').value=0;g('pr').disabled=!!t.s;g('np').textContent=t.ic+' '+t.n;if(t.s)playSyn(t);else{au.src=t.u;au.play().catch(()=>{})}playing=true;g('vn').textContent='🎶';ach('music');lists()}
+ const next=()=>play((cur+1)%T.length),prev=()=>play((cur-1+T.length)%T.length);
+ function lists(){g('pp').textContent=playing?'⏸':'▶';g('vn').style.animation=playing&&cfg.anim?'fl 1.6s ease-in-out infinite':'none';
+  const row=(t,i,del)=>{const x=el('div','tk');const bt=el('button','btn'+(i==cur?' on':''),t.ic+' '+esc(t.n));bt.style.cssText='flex:1;text-align:left';bt.onclick=()=>play(i);x.append(bt);if(del){const d=el('button','btn','🗑');d.setAttribute('aria-label','A la papelera');d.onclick=async()=>{if(!confirm('¿Mover esta canción a la papelera?'))return;if(cur==i){stopAll();cur=-1}t.db.trashed=true;t.db.del=Date.now();await DB.put(t.db);await loadSongs()};x.append(d)}return x};
+  g('bl').innerHTML='';BI.forEach((t,i)=>g('bl').append(row(t,i)));g('ul').innerHTML='';
+  if(!US.length)g('ul').innerHTML='<small>Aquí aparecerán tus canciones. Toca “Añadir canciones” y elige las que quieras escuchar aquí.</small>';
+  US.forEach((t,j)=>g('ul').append(row(t,BI.length+j,true)))}
+ async function loadSongs(){await DB.ready;US.forEach(u=>URL.revokeObjectURL(u.u));const cu=cur>=BI.length?T[cur].id:null;US=(await DB.all()).filter(x=>x.kind=='song'&&!x.trashed).sort((a,c)=>a.at-c.at).map(x=>({id:x.id,n:x.name,ic:'🎵',u:URL.createObjectURL(x.blob),db:x}));T=[...BI,...US];if(cu){const k=T.findIndex(t=>t.id==cu);cur=k}g('un').textContent=DB.db?'':'En este navegador tus canciones solo duran mientras la app esté abierta.';lists()}
+ g('ad').onclick=()=>g('fi').click();
+ g('fi').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)await DB.put({id:'s'+Date.now()+'_'+Math.random(),kind:'song',name:f.name.replace(/\.[^.]+$/,''),blob:f,at:Date.now()});await loadSongs()};
+ g('pp').onclick=()=>{if(cur<0){play(0);return}const t=T[cur];if(playing){if(t.s&&ctx)ctx.suspend();else au.pause();playing=false}else{if(t.s&&ctx)ctx.resume();else au.play().catch(()=>{});playing=true}lists()};
+ g('pv').onclick=prev;g('nx').onclick=next;g('vo').oninput=e=>{vol=+e.target.value;au.volume=vol;if(mg)mg.gain.value=vol};
+ au.onended=next;au.ontimeupdate=()=>{if(au.duration&&!(T[cur]&&T[cur].s))g('pr').value=au.currentTime/au.duration*100};
+ g('pr').oninput=e=>{if(au.duration)au.currentTime=au.duration*e.target.value/100};
+ loadSongs();return()=>{stopAll();US.forEach(u=>URL.revokeObjectURL(u.u))}}};
+/* ---- Clima real ---- */
+APPS.wx={n:'Clima',ic:'⛅',init(b){
+ const WC=c=>c==0?['☀️','Despejado']:c<=2?['🌤️','Con algunas nubes']:c==3?['☁️','Nublado']:c<=48?['🌫️','Neblina']:c<=57?['🌦️','Llovizna']:c<=67?['🌧️','Lluvia']:c<=77?['❄️','Nieve']:c<=82?['🌦️','Chubascos']:['⛈️','Tormenta'];
+ b.innerHTML='<div class="row"><input class="in" id="ci" placeholder="¿Desde qué ciudad me lees?" aria-label="Ciudad"><button class="btn on" id="wgo">Ver el cielo</button></div><div id="ou" style="display:flex;flex-direction:column;gap:10px"></div>';
+ const g=i=>$('#'+i,b),ou=g('ou');
+ const phrase=(c,t)=>(c>=51&&c<=67)||c>=80?'Buen día para quedarse dibujando o escuchando música ☔':t>=28?'Qué calor… día para algo fresquito 🍓':t<=14?'Frío bonito: una bebida calientita y a crear ☕':'Un día perfecto para lo que tengas en mente ✨';
+ function render(p,w){const c=w.current,[ic,tx]=WC(c.weather_code),d=w.daily;
+  ou.innerHTML='<div class="card" style="text-align:center"><small>'+esc(p.name+(p.country?', '+p.country:''))+'</small><div style="font-size:64px">'+ic+'</div><div class="big">'+Math.round(c.temperature_2m)+'°C</div><b>'+tx+'</b><br><small>Se siente como '+Math.round(c.apparent_temperature)+'°C · Viento '+Math.round(c.wind_speed_10m)+' km/h</small><p style="margin-top:8px">'+phrase(c.weather_code,c.temperature_2m)+'</p></div><div class="row" style="justify-content:space-between">'+d.time.map((t,i)=>'<div class="card" style="flex:1;min-width:54px;text-align:center;padding:8px 2px"><small>'+new Date(t+'T12:00').toLocaleDateString('es',{weekday:'short'})+'</small><div style="font-size:24px">'+WC(d.weather_code[i])[0]+'</div><small>'+Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°</small></div>').join('')+'</div>'}
+ function offline(){ou.innerHTML='<div class="card">Parece que ahora no hay conexión a internet 📶. Cuando vuelva, aquí verás el cielo de verdad.<br><small>Mientras tanto, ¿cómo está el cielo donde estás?</small></div><div class="row" id="mn" style="justify-content:center"></div><div class="card" id="mo" style="text-align:center;display:none"></div>';
+  [['☀️','Soleado'],['⛅','Con nubes'],['☁️','Nublado'],['🌧️','Lluvioso'],['⛈️','Tormenta'],['🌙','Noche despejada']].forEach(([i,t])=>{const x=el('button','btn',i);x.style.fontSize='26px';x.setAttribute('aria-label',t);x.onclick=()=>{const m=$('#mo',ou);m.style.display='block';m.innerHTML='<div style="font-size:54px">'+i+'</div><b>'+t+'</b>'};$('#mn',ou).append(x)})}
+ async function load(name){ou.innerHTML='<div class="card" style="text-align:center">Mirando el cielo… ☁️</div>';
+  try{const gj=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language=es')).json(),p=gj.results&&gj.results[0];
+   if(!p){ou.innerHTML='<div class="card">No encontré esa ciudad. Prueba escribiéndola de otra forma, por ejemplo “Medellín”.</div>';return}
+   const w=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5')).json();
+   S.s('wxcity',name);ach('weather');render(p,w)}catch(e){offline()}}
+ g('wgo').onclick=()=>{const v=g('ci').value.trim();if(v)load(v);else g('ci').focus()};g('ci').onkeydown=e=>{if(e.key=='Enter')g('wgo').click()};
+ const last=S.g('wxcity','');if(last){g('ci').value=last;load(last)}else ou.innerHTML='<div class="card" style="text-align:center">Escribe tu ciudad y te cuento cómo está el cielo hoy 🌤️</div>'}};
+/* ---- Dibujo ---- */
+APPS.paint={n:'Dibujo',ic:'🎨',init(b){
+ b.innerHTML='<div class="row"><input type="color" id="pc" value="#d6409f" aria-label="Color" style="width:46px;height:40px"><input type="range" id="ps" min="1" max="40" value="6" aria-label="Tamaño del pincel" class="sp"><button class="btn" id="pe">Goma</button><button class="btn" id="pu" aria-label="Deshacer">↶</button><button class="btn" id="pr" aria-label="Rehacer">↷</button></div><div class="row" id="st"><small>Sellos:</small></div><div class="row"><input type="color" id="bc" value="#fff7fb" aria-label="Color de fondo" style="width:46px;height:40px"><button class="btn" id="pf">Pintar fondo</button><button class="btn" id="pl">Limpiar</button><span class="sp"></span><button class="btn on" id="pg">Guardar</button><button class="btn" id="pd">PNG</button></div><canvas id="cv" class="cvs" width="640" height="420" aria-label="Lienzo"></canvas>';
+ const cv=$('#cv',b),c=cv.getContext('2d'),g=i=>$('#'+i,b);let tool='pen',stp='',dr=false,un=[],re=[];
+ c.fillStyle='#fff7fb';c.fillRect(0,0,640,420);c.lineCap='round';c.lineJoin='round';
+ const ld=u=>{const im=new Image();im.onload=()=>c.drawImage(im,0,0,640,420);im.src=u};
+ if(window.PEND_DRAW){const u=URL.createObjectURL(window.PEND_DRAW);const im=new Image();im.onload=()=>{c.drawImage(im,0,0,640,420);URL.revokeObjectURL(u)};im.src=u;window.PEND_DRAW=null}else{const sv=S.g('paint',null);if(sv)ld(sv)}
+ const sel=()=>{g('pe').classList.toggle('on',tool=='eraser');b.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',tool=='stamp'&&x.dataset.s==stp))};
+ ['🎂','🌸','⭐','💖','🎈','🐱','🦋','🍓'].forEach(s=>{const x=el('button','btn',s);x.dataset.s=s;x.setAttribute('aria-label','Sello '+s);x.onclick=()=>{if(tool=='stamp'&&stp==s)tool='pen';else{tool='stamp';stp=s}sel()};g('st').append(x)});
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*420/r.height]};
+ const snap=()=>{un.push(c.getImageData(0,0,640,420));if(un.length>15)un.shift();re=[]},keep=()=>S.s('paint',cv.toDataURL());
+ cv.onpointerdown=e=>{snap();const[x,y]=pos(e);if(tool=='stamp'){c.font=(+g('ps').value*2+36)+'px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(stp,x,y);keep();ach('draw');return}dr=true;cv.setPointerCapture(e.pointerId);c.strokeStyle=tool=='eraser'?g('bc').value:g('pc').value;c.lineWidth=+g('ps').value;c.beginPath();c.moveTo(x,y);c.lineTo(x+.01,y);c.stroke()};
+ cv.onpointermove=e=>{if(!dr)return;const[x,y]=pos(e);c.lineTo(x,y);c.stroke()};
+ cv.onpointerup=()=>{if(!dr)return;dr=false;keep();ach('draw')};
+ g('pe').onclick=()=>{tool=tool=='eraser'?'pen':'eraser';sel()};
+ g('pu').onclick=()=>{if(!un.length)return;re.push(c.getImageData(0,0,640,420));c.putImageData(un.pop(),0,0);keep()};
+ g('pr').onclick=()=>{if(!re.length)return;un.push(c.getImageData(0,0,640,420));c.putImageData(re.pop(),0,0);keep()};
+ g('pf').onclick=()=>{snap();c.fillStyle=g('bc').value;c.fillRect(0,0,640,420);keep()};
+ g('pl').onclick=()=>{if(confirm('¿Limpiar el lienzo?')){snap();c.fillStyle=g('bc').value;c.fillRect(0,0,640,420);keep()}};
+ g('pg').onclick=()=>{cv.toBlob(async bl=>{await DB.ready;await DB.put({id:'d'+Date.now(),kind:'drawing',name:'Dibujo del '+new Date().toLocaleDateString('es',{day:'numeric',month:'long'}),blob:bl,at:Date.now()});ach('draw');toast('Dibujo guardado','Lo encuentras en Mis cosas → Dibujos 🎨')})};
+ g('pd').onclick=()=>dl(cv.toDataURL('image/png'),'dibujo_anita.png');sel()}};
+/* ---- Cofre de secretos ---- */
+APPS.cofre={n:'Cofre',ic:'🎁',init(b){
+ const W={anita:'🎂 Feliz cumpleaños, Anita. Todo este lugar fue hecho pensando en ti.',cumple:'Hoy se abre una página nueva. Que esté llena de colores.',deseo:'Cierra los ojos, pide un deseo y no se lo cuentes a nadie. 🕯️',estrella:'Dicen que quien mira las estrellas nunca deja de imaginar. ⭐',dibujo:'Lo que imaginas merece existir. Abre Dibujo y empieza con un solo trazo. 🎨',abrazo:'Un abrazo enorme, de esos que duran más de lo normal. 🤗','19':'Diecinueve: la edad perfecta para seguir siendo curiosa, creativa y valiente. ✨',jheferson:'Él hizo todo esto con mucho cariño, para que sonrieras un rato. 💌',mundo:'Todo un mundo por explorar, y tú con tantas ganas de crearlo. 🌍',carta:'Anita:\n\nCumples 19 y quise regalarte algo distinto: un lugar con tu nombre, hecho para que lo explores sin prisa.\n\nAquí puedes dibujar, escribir, jugar, guardar recuerdos y escuchar una cajita de música. Nada es obligatorio y todo es tuyo.\n\nQue este nuevo año esté lleno de ideas, colores y días bonitos. Gracias por existir.\n\nFeliz cumpleaños.\n\n— Jheferson 💖'};
+ const keys=Object.keys(W);let found=S.g('cofre',[]);
+ b.innerHTML='<div class="card" style="text-align:center"><div style="font-size:48px">🎁</div><b>El cofre de las palabras mágicas</b><br><small>Escribe una palabra y mira qué se abre. Si te atoras, escribe “pista”.</small></div><div class="row"><input class="in" id="wd" placeholder="Palabra mágica…" autocomplete="off" autocapitalize="off" aria-label="Palabra mágica"><button class="btn on" id="op">Abrir</button></div><div class="card" id="ms" style="white-space:pre-wrap;display:none"></div><small id="cn"></small><div class="row" id="fd"></div>';
+ const g=i=>$('#'+i,b);
+ function R(){g('cn').textContent='Secretos encontrados: '+found.length+' de '+keys.length;g('fd').innerHTML='';found.forEach(k=>{const x=el('button','btn',k);x.onclick=()=>show(W[k]);g('fd').append(x)})}
+ function show(t){const m=g('ms');m.style.display='block';m.textContent=t}
+ function open(){const v=g('wd').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();g('wd').value='';if(!v)return;
+  if(v=='pista'){show('Prueba con palabras que tengan que ver con ti y con este día: anita, cumple, deseo, estrella, dibujo, abrazo, 19, mundo, carta… y hay una que lleva el nombre de quien hizo esto. 🔍');return}
+  if(W[v]){show(W[v]);if(!found.includes(v)){found.push(v);S.s('cofre',found);ach('secret');if(found.length==keys.length){confetti();toast('¡Abriste todo el cofre!','Eres increíble 💖')}}R()}else show('Mmm, esa palabra no abre nada… prueba con “pista” 🔍')}
+ g('op').onclick=open;g('wd').onkeydown=e=>{if(e.key=='Enter')open()};R()}};
+/* ---- Códigos QR ---- */
+APPS.qr={n:'Códigos QR',ic:'🔳',init(b){
+ b.innerHTML='<small>Escribe un enlace o un mensaje y conviértelo en un QR para compartir o imprimir.</small><textarea class="in" id="tx" rows="3" maxlength="200" placeholder="Un enlace o un mensaje bonito…" aria-label="Texto del QR"></textarea><div class="row"><small>Color</small><input type="color" id="c1" value="#6a2c91" aria-label="Color del QR"><small>Fondo</small><input type="color" id="c2" value="#ffffff" aria-label="Fondo del QR"><span class="sp"></span><button class="btn on" id="mk">Crear QR</button></div><canvas id="cv" class="cvs sq" style="display:none;max-width:320px"></canvas><div class="row" id="ac" style="display:none"><button class="btn on" id="dw">Descargar PNG</button></div><small id="er"></small>';
+ const g=i=>$('#'+i,b),lum=h=>{const r=parseInt(h.substr(1,2),16),gg=parseInt(h.substr(3,2),16),bb=parseInt(h.substr(5,2),16);return .299*r+.587*gg+.114*bb};
+ g('mk').onclick=()=>{const t=g('tx').value.trim(),er=g('er');er.textContent='';if(!t){er.textContent='Escribe algo primero para crear tu QR.';g('tx').focus();return}
+  const M=QR.make(t);if(!M){er.textContent='Es un poco largo para un QR. Prueba con algo más corto.';return}
+  const a=g('c1').value,bg=g('c2').value;if(lum(bg)-lum(a)<90)er.textContent='Para que se lea bien, elige un color oscuro sobre un fondo claro.';
+  const n=M.length,q=4,cell=Math.max(4,Math.floor(640/(n+q*2))),cv=g('cv'),c=cv.getContext('2d');cv.width=cv.height=(n+q*2)*cell;c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);c.fillStyle=a;M.forEach((r,y)=>r.forEach((v,x)=>{if(v)c.fillRect((x+q)*cell,(y+q)*cell,cell,cell)}));
+  cv.style.display='block';g('ac').style.display='flex';ach('qr')};
+ g('dw').onclick=()=>dl(g('cv').toDataURL('image/png'),'qr_anita.png')}};
+/* ---- Ajustes ---- */
+APPS.set={n:'Ajustes',ic:'⚙️',init(b){
+ b.innerHTML='<b>Temas</b><div class="row" id="st"></div><b>Fondos</b><div class="row" id="sf"></div><b>Detalles</b><div class="row"><button class="btn" id="sa">Animaciones</button><button class="btn" id="sd">Modo oscuro</button><button class="btn" id="sw">Widgets</button></div><b>Mis cosas</b><small>Tus notas, tareas, dibujos, fotos y canciones se guardan en este teléfono. Puedes guardar una copia de tus notas, tareas y eventos en un archivo, por si algún día cambias de teléfono.'+(S.ok?'':' Ahora mismo este navegador no guarda nada por sí solo, así que te recomiendo guardar una copia.')+'</small><div class="row"><button class="btn on" id="ex">Guardar copia</button><button class="btn" id="im">Cargar copia</button><input type="file" id="fi" accept=".json,application/json" hidden></div><button class="btn" id="rst">Empezar de cero</button><small id="vr">ANITA OS 19.0 · The Birthday Edition · hecho por Jheferson para Anita</small>';
+ const g=i=>$('#'+i,b);
+ function R(){g('st').innerHTML='';TH.forEach((t,i)=>{const x=el('button','btn'+(i==cfg.theme?' on':''),t[0]);x.onclick=()=>{setTheme(i);R()};g('st').append(x)});g('sf').innerHTML='';BG.forEach((v,i)=>{const x=el('button','sw'+(i==cfg.bg?' on':''));x.style.background=v;x.setAttribute('aria-label','Fondo '+(i+1));x.onclick=()=>{cfg.bg=i;save();applyTheme();R()};g('sf').append(x)});[['sa','anim'],['sd','dark'],['sw','widgets']].forEach(([i,k])=>g(i).classList.toggle('on',cfg[k]))}
+ [['sa','anim'],['sd','dark'],['sw','widgets']].forEach(([i,k])=>g(i).onclick=()=>{cfg[k]=!cfg[k];save();applyTheme();R()});
+ g('ex').onclick=()=>{dl(URL.createObjectURL(new Blob([JSON.stringify({v:19,cfg,notes,tasks,events:S.g('events',{}),writer:S.g('writer',''),folders:S.g('folders',[]),paint:S.g('paint',null)})],{type:'application/json'})),'anita_os_copia.json');toast('Copia guardada','Guarda ese archivo en un lugar seguro 💾')};
+ g('im').onclick=()=>g('fi').click();
+ g('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o.cfg!='object'||!Array.isArray(o.notes)||!Array.isArray(o.tasks)||!o.notes.every(n=>n&&typeof n.t=='string'&&typeof n.b=='string')||!o.tasks.every(t=>t&&typeof t.t=='string'))throw 0;
+  if(!confirm('Esto reemplazará tus notas, tareas y eventos actuales. ¿Continuar?'))return;
+  S.s('cfg',Object.assign({},cfg,o.cfg));S.s('notes',o.notes.map(n=>({id:n.id||Math.random(),t:n.t,b:n.b,f:n.f?1:0,u:+n.u||Date.now()})));S.s('tasks',o.tasks.map(t=>({t:t.t,p:[0,1,2].includes(t.p)?t.p:1,d:!!t.d})));
+  if(o.events&&typeof o.events=='object'&&!Array.isArray(o.events))S.s('events',o.events);if(typeof o.writer=='string')S.s('writer',o.writer);if(Array.isArray(o.folders))S.s('folders',o.folders.filter(x=>typeof x=='string'));
+  if(typeof o.paint=='string'&&o.paint.startsWith('data:image/'))S.s('paint',o.paint);location.reload()}catch(x){toast('No pude cargar esa copia','Parece que ese archivo no es una copia de ANITA OS')}};r.readAsText(f)};
+ g('rst').onclick=()=>{if(!confirm('Se borrará todo: notas, tareas, dibujos, fotos y música. ¿Empezar de cero?'))return;
+  try{Object.keys(localStorage).filter(k=>k.startsWith('aos_')).forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(mem).forEach(k=>delete mem[k]);
+  const done=()=>location.reload();try{DB.db&&DB.db.close();const q=indexedDB.deleteDatabase('anita_os');q.onsuccess=q.onerror=q.onblocked=done}catch(e){done()}};
+ let n=0;g('vr').onclick=()=>{if(++n==5){ach('secret');toast('🎂 Un secreto','Gracias por existir, Anita.')}};R()}};
+/* ---- ajustes finos de nombres, orden y bienvenida ---- */
+Object.assign(APPS.rand,{n:'Sorpresas',ic:'🎁'});Object.assign(APPS.color,{n:'Paletas'});Object.assign(APPS.pixel,{n:'Pixel Art'});Object.assign(APPS.writer,{n:'Escritura'});Object.assign(APPS.world,{n:'Relojes'});Object.assign(APPS.conv,{n:'Medidas'});Object.assign(APPS.plan,{n:'Mi día'});Object.assign(APPS.mem,{n:'Memoria'});Object.assign(APPS.puz,{n:'Rompecabezas'});Object.assign(APPS.cofre,{ic:'🔮'});
+delete APPS.term;
+['notes','tasks','plan','cal','paint','pixel','color','writer','gal','music','mem','puz','snake','rand','cofre','wx','world','conv','calc','qr','files','bin','ach','store','set'].forEach(k=>{const a=APPS[k];if(a){delete APPS[k];APPS[k]=a}});
+
+/* ===== ARRANQUE ===== */
+function bootScreen(){const bt=$('#boot');bt.classList.remove('off');const go=$('#go'),i=$('#bar i');go.disabled=true;i.style.transition='none';i.style.width='0';$('#bt').textContent='Preparando tu sorpresa…';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transition='width 1.4s';i.style.width='100%'}));
+ setTimeout(()=>{go.disabled=false;$('#bt').textContent='Todo listo'},1500)}
+$('#go').onclick=()=>{$('#boot').classList.add('off');ach('start');if(!notifs.some(n=>n.app=='welcome'))notify('Bienvenida, Anita','Explora las apps desde el escritorio o el menú Inicio.','welcome');
+ if(!S.ok)notify('Un consejo','Para no perder tus cosas, guarda una copia en Ajustes → Guardar copia.','set')};
+applyTheme();buildDesk();renderStart();renderPanel();bootScreen();
+addEventListener('resize',renderTask);
+const _go=$('#go').onclick;$('#go').onclick=()=>{_go();const d=new Date();if(d.getMonth()==11&&d.getDate()==26)setTimeout(confetti,700)};
+
+</script>
+</body>
+</html>
